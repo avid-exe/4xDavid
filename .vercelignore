@@ -1,0 +1,4 @@
+.openai
+.env*
+.spotify.local.json*
+dist

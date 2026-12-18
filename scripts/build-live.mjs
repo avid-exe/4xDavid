@@ -1,0 +1,11 @@
+import './check-site.mjs';
+import {designs} from './designs.mjs';
+import {cp,mkdir,rm,writeFile} from 'node:fs/promises';
+import path from 'node:path';
+const output=path.resolve('dist');
+if(path.dirname(output)!==process.cwd()||path.basename(output)!=='dist')throw new Error('Invalid build output path');
+await rm(output,{recursive:true,force:true});
+await mkdir('dist',{recursive:true});
+await cp('live-site','dist',{recursive:true});
+await writeFile(path.join(output,'designs.json'),JSON.stringify(await designs(output)));
+console.log('Built David portfolio in dist/');

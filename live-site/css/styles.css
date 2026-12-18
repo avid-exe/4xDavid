@@ -1,0 +1,2693 @@
+/* ---- fonts -------------------------------------------------------------
+   Inter, self-hosted. Fetching it from Google held the first paint back by
+   over a second on a phone; from here it's one preloaded file. Variable, so
+   400 and 500 come out of the same one. ---------------------------------- */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(/fonts/inter-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(/fonts/inter-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ---- tokens ------------------------------------------------------------ */
+:root,
+html[data-theme="light"] {
+  --page:        #ffffff;
+  --text-strong: #0e0e0e;
+  --text:        #545454;
+  --text-muted:  #767676;  /* 4.54:1 on white â€” AA at 14px */
+  --hover:       #f6f6f6;
+  --rule:        rgba(0, 0, 0, 0.07);
+
+  /* type scale. 15/24 is a reading size: at 13.5 the homepage ran to 85
+     characters a line, and the case studies had to override it to be read
+     at all. Small text is one step down, not three near-duplicates. */
+  --font:    13.5px;
+  --lh:      21px;
+  --font-sm: 12px;
+
+  /* Text that sits inside a fixed box (the work cards) or a single row (the
+     nav), so it is sized for the box rather than following the body */
+  --font-fixed:    12.5px;
+  --font-fixed-sm: 11px;
+}
+
+html[data-theme="light"] { color-scheme: light; }
+
+/* ---- base -------------------------------------------------------------- */
+/* The reset sits in a layer so it loses to any library that ships its CSS
+   layered (YÃ¶te does). Unlayered, it beat their padding and flattened the
+   fields; everything else on the site is unlayered and wins as before. */
+@layer reset, yote;
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+}
+
+html { -webkit-text-size-adjust: 100%; scrollbar-width: none; -webkit-tap-highlight-color: transparent; }
+/* No native scrollbar anywhere, the page included */
+html::-webkit-scrollbar { display: none; }
+
+body {
+  min-height: 100dvh;
+  background: var(--page);
+  color: var(--text);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  font-size: var(--font);
+  line-height: var(--lh);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
+  /* Theme swaps shouldn't strobe */
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+/* Text blocks that end on a single word read as unfinished. pretty pulls a
+   second word down; browsers without it just wrap as before. */
+.intro p, .row-note, .card-desc, .study-content p { text-wrap: pretty; }
+
+::selection { background: var(--text-strong); color: var(--page); }
+
+a { color: inherit; }
+
+/* Images carry their real size so the page doesn't jump as they load; the
+   attribute sets the ratio, CSS still decides the size */
+img[height] { height: auto; }
+
+/* ---- layout ------------------------------------------------------------ */
+.content {
+  width: 540px;
+  max-width: calc(100% - 48px);
+  margin: 0 auto;
+  padding: 88px 0 72px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 36px;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---- intro ------------------------------------------------------------- */
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  width: 100%;
+}
+.greeting { color: var(--text-muted); }
+/* A link that carries its product's mark before the name. The mark sits on
+   the text's x-height centre, and the underline stays under the words. */
+.intro-mark img {
+  display: inline-block;
+  width: 0.95em;
+  height: auto;
+  margin-right: 0.3em;
+  vertical-align: -0.12em;
+}
+/* white in dark, the way the work cards wear the same marks */
+.intro em {
+  font-style: normal;
+  color: var(--text-strong);
+}
+.intro a,
+.connect a,
+.study-content a,
+.cv-contact a {
+  color: var(--text-strong);
+  /* A real underline, faint until you reach it: links in running text
+     can't rely on colour alone */
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  transition: text-decoration-color 0.18s ease;
+}
+.intro a:hover,
+.connect a:hover,
+.study-content a:hover,
+.cv-contact a:hover,
+.intro a:focus-visible,
+.connect a:focus-visible,
+.study-content a:focus-visible,
+.cv-contact a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+/* ---- link lists -------------------------------------------------------- */
+.link-section {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  width: 100%;
+}
+.link-section h2 {
+  color: var(--text-muted);
+  font-size: var(--font);
+  line-height: var(--lh);
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+
+.link-row {
+  display: flex;
+  flex-direction: column;
+  /* no wash: rows sit flush with the copy above them */
+  /* Negative margin keeps the wash off the text column's alignment */
+  padding: 7px 10px;
+  margin: 0 -10px;
+  border-radius: 6px;
+  text-decoration: none;
+  background: transparent;
+  transition: background-color 0.2s ease;
+}
+/* The name was already the strongest colour, so hovering it changed nothing
+   but the small label beside it. It takes the underline links in the prose
+   use instead, faded in, and the keyboard gets a real ring. */
+.link-row:focus-visible { outline: 2px solid var(--text-strong); outline-offset: 2px; }
+a.link-row .row-name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: transparent;
+  transition: text-decoration-color 0.18s ease;
+}
+a.link-row:hover .row-name,
+a.link-row:focus-visible .row-name { text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+a.link-row:hover .row-meta,
+a.link-row:focus-visible .row-meta { color: var(--text); }
+.row-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 2px 16px;
+  width: 100%;
+}
+.row-name {
+  color: var(--text-strong);
+  min-width: 0;
+  /* a name squeezed by its label wraps evenly, not one word on its own */
+  text-wrap: balance;
+}
+.row-meta {
+  color: var(--text-muted);
+  white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+/* Rows that leave the site say so, small and muted after the name. Screen
+   only: on paper the arrow means nothing. */
+@media screen {
+  .link-row[target="_blank"] .row-name::after,
+  a.cv-role[target="_blank"] .row-name::after,
+  a.study-pill[target="_blank"]::after {
+    content: "\2197";
+    color: var(--text-muted);
+    font-size: 0.85em;
+  }
+  .link-row[target="_blank"] .row-name::after,
+  a.cv-role[target="_blank"] .row-name::after { margin-left: 4px; }
+}
+
+/* ---- connect + footer -------------------------------------------------- */
+.connect { gap: 0; }
+.connect p { max-width: 100%; }
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  width: 100%;
+  padding-top: 8px;
+  color: var(--text-muted);
+}
+.clock { white-space: nowrap; }
+.clock .tz { margin-right: 6px; }
+#clock { font-variant-numeric: tabular-nums; }
+
+/* ---- entrance ---------------------------------------------------------- */
+.appear {
+  opacity: 0;
+  animation: appear 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+@keyframes appear {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+/* What a visitor reads first is painted on the first frame and only rises
+   into place: holding it at opacity 0 made the page count as blank for the
+   length of the stagger. Everything after it still fades in. */
+.intro.appear:first-of-type,
+.study-title.appear,
+.study-head.appear,
+.cv-head.appear,
+.cv-contact.appear,
+.cv-section.appear {
+  opacity: 1;
+  animation-name: rise;
+}
+@keyframes rise {
+  from { transform: translateY(8px); }
+  to   { transform: none; }
+}
+/* The entrance plays once a visit. The head script sets no-enter on every
+   page after the first, so moving around the site doesn't replay the show.
+   The first-of-type intro is named on its own because its rise rule is more
+   specific than the plain .appear. */
+html.no-enter .appear,
+html.no-enter .intro.appear:first-of-type { animation: none; opacity: 1; transform: none; }
+
+
+/* ---- narrow ------------------------------------------------------------ */
+@media (max-width: 600px) {
+  .content { padding: 64px 0 56px; gap: 32px; }
+  footer { flex-direction: column; align-items: flex-start; gap: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appear { opacity: 1; animation: none; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
+
+/* ======================================================================
+   Nav â€” avatar, signature, links
+   ====================================================================== */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.brand { position: relative; display: flex; align-items: center; gap: 4px; flex: 1; min-width: 0; }
+
+/* "tap me!", once, over the homepage photo (app.js). Made of what the
+   site's chips are made of (the study pills: the hover grey, 8px corners,
+   small strong text, no outline) so it reads as part of the page, with a
+   tail of the same grey down to the photo, in the page's own type. It
+   rises from its tail with a light spring, drifts a pixel while it's up,
+   and fades away. */
+.tap-bubble {
+  position: absolute;
+  left: 14px;
+  bottom: calc(100% + 8px);
+  z-index: 6;
+  padding: 3px 9px 4px;
+  border-radius: 8px;
+  background: var(--hover);
+  color: var(--text-strong);
+  font-size: var(--font-sm);
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+  transform-origin: 12px calc(100% + 5px);   /* the tip of the tail */
+  animation:
+    tap-in 0.42s cubic-bezier(0.34, 1.4, 0.64, 1) both,
+    tap-bob 2.4s ease-in-out 0.42s infinite;
+}
+/* The tail: a small square of the same grey, turned to a point. Rounded at
+   the tip, as the pill's corners are. */
+.tap-bubble::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: calc(100% - 5px);
+  width: 9px;
+  height: 9px;
+  border-bottom-right-radius: 2px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+.tap-bubble.is-out { animation: tap-out 0.2s cubic-bezier(0.4, 0, 1, 1) both; }
+@keyframes tap-in {
+  from { opacity: 0; transform: translateY(4px) scale(0.85); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes tap-bob { 50% { translate: 0 -1px; } }
+@keyframes tap-out { to { opacity: 0; transform: translateY(2px) scale(0.95); } }
+@media (prefers-reduced-motion: reduce) {
+  .tap-bubble { animation: tap-fade 0.2s ease both; }
+  .tap-bubble.is-out { animation: tap-fade 0.2s ease reverse both; }
+  @keyframes tap-fade { from { opacity: 0; } }
+}
+
+/* Ring, carried over from v4. Only the homepage's avatar opens anything (the
+   gallery), so only that button gets the ring and the pointer; everywhere
+   else the avatar is a plain link home. */
+.avatar-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  padding: 3px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  overflow: hidden;
+  transition: background 0.2s ease;
+}
+button.avatar-wrap { cursor: pointer; }
+button.avatar-wrap:hover,
+button.avatar-wrap:focus-visible {
+  background: conic-gradient(from 135deg, #0F6DFF, #00C6FF, #0040FF, #006FFF, #0F6DFF);
+  outline: none;
+}
+a.avatar-wrap:focus-visible { outline: 2px solid var(--text-strong); outline-offset: 2px; }
+/* Gap between ring and photo â€” picks up the page colour in either theme */
+.avatar-wrap::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: var(--page);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+button.avatar-wrap:hover::after,
+button.avatar-wrap:focus-visible::after { opacity: 1; }
+
+.avatar-wrap:hover::before {
+  animation: none;
+  background-position: -200% 0;
+  transition: background-position 0.5s ease;
+}
+.avatar {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.sig {
+  width: 54px;
+  height: 54px;
+  display: block;
+  flex-shrink: 0;
+  cursor: pointer;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-strong);
+  transition: color 0.3s ease;
+}
+.sig svg { display:block; margin:auto; }
+.sig path { stroke-dasharray:1; }
+
+.nav-links { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.nav-links a {
+  color: var(--text-muted);
+  font-size: var(--font-fixed);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 6px 8px;
+  border-radius: 6px;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+.nav-links a:hover,
+.nav-links a:focus-visible {
+  color: var(--text-strong);
+  outline: none;
+}
+/* the page you're on */
+.nav-links a[aria-current] { color: var(--text-strong); }
+
+/* ======================================================================
+   Now playing
+   ====================================================================== */
+.player { width: 100%; }
+.player-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 12px 8px 8px;
+  margin-left: -8px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+/* A link to the song once it has loaded; until then (or if it never does)
+   there's nowhere to go, so it doesn't act like there is */
+.player-tag:not([href]) { cursor: default; }
+.player-tag[href]:hover,
+.player-tag:focus-visible { background: var(--hover); outline: none; }
+
+.vinyl {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle at center,
+    #1f1f1f 0px, #1f1f1f 1.5px, #0a0a0a 1.5px, #0a0a0a 3px);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.3);
+  animation: spin 4s linear infinite;
+  animation-play-state: paused;
+}
+.vinyl.spinning { animation-play-state: running; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.vinyl-art {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 46%; height: 46%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  object-fit: cover;
+  background: #333;
+  border: 0.5px solid rgba(255,255,255,0.2);
+  box-shadow: 0 0 0 1px rgba(0,0,0,0.35);
+  z-index: 1;
+}
+.vinyl-hole {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 3px; height: 3px;
+  border-radius: 50%;
+  background: #fff;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+.player-lines { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.player-state { color: var(--text-muted); font-size: var(--font-sm); line-height: 1.3; }
+.player-track {
+  color: var(--text-muted);
+  font-size: var(--font-sm);
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.player-track strong { font-weight: 500; color: var(--text-strong); }
+
+/* ======================================================================
+   Lightbox â€” constrained, not full-bleed
+   ====================================================================== */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: color-mix(in srgb, var(--page) 78%, transparent);
+  backdrop-filter: blur(20px) saturate(1.1);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.lightbox.is-open { opacity: 1; }
+
+.lb-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: min(520px, 85vw);
+}
+.lb-img {
+  width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12);
+}
+.lb-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+  background: var(--page);
+  color: var(--text-strong);
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: transform 0.15s ease;
+}
+.lb-nav:hover { transform: translateY(-50%) scale(1.08); }
+.lb-prev { left: -44px; }
+.lb-next { right: -44px; }
+
+.lb-close {
+  position: absolute;
+  top: -40px;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: color 0.15s ease;
+}
+.lb-close:hover { color: var(--text-strong); }
+
+.lb-dots { display: flex; gap: 5px; align-items: center; }
+.lb-dot {
+  width: 5px;
+  height: 5px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--text-muted);
+  opacity: 0.4;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.lb-dot:hover { opacity: 0.7; }
+.lb-dot.is-on { opacity: 1; background: var(--text-strong); transform: scale(1.3); }
+
+@media (max-width: 680px) {
+  .lb-prev { left: 8px; }
+  .lb-next { right: 8px; }
+  .lb-img  { max-height: 65vh; }
+  .lb-inner { max-width: 92vw; }
+}
+
+/* ======================================================================
+   About â€” breadcrumb, collage, strips
+   ====================================================================== */
+.crumb { display: flex; align-items: center; gap: 8px; color: var(--text-muted); }
+.crumb a { color: var(--text-muted); text-decoration: none; transition: color 0.15s ease; }
+.crumb a:hover { color: var(--text-strong); }
+.crumb [aria-current] { color: var(--text-strong); }
+
+.section-label {
+  color: var(--text-muted);
+  font-size: var(--font);
+  line-height: var(--lh);
+  font-weight: 400;
+  margin-bottom: -6px;
+}
+
+.collage-section, .strip-section { width: 100%; }
+
+/* Full-bleed out of the 540px column so the canvas has room */
+.collage-outer, .movie-strip, .album-grid {
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding-inline: max(24px, calc(50vw - 270px));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.collage-outer::-webkit-scrollbar,
+.movie-strip::-webkit-scrollbar,
+.album-grid::-webkit-scrollbar { display: none; }
+
+.collage-outer { padding-top: 56px; padding-bottom: 16px; }
+.collage-canvas {
+  position: relative;
+  width: 880px;
+  height: 420px;
+  flex-shrink: 0;
+}
+.collage-item {
+  position: absolute;
+  cursor: grab;
+  will-change: transform;
+  /* The collage is most of a phone's screen, so a swipe across it has to
+     scroll. A drag only starts after a still long-press (app.js), and the
+     long-press mustn't open the image menu instead. */
+  touch-action: pan-x pan-y;
+  -webkit-touch-callout: none;
+}
+.collage-item.is-dragging { cursor: grabbing; }
+.collage-img {
+  display: block;
+  max-width: none;
+  opacity: 0;
+  transform: scale(0.88);
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+  user-select: none;
+}
+.collage-img.is-in { opacity: 1; transform: none; }
+.collage-hint { color: var(--text-muted); margin-top: 4px; }
+
+.movie-strip, .album-grid { display: flex; gap: 12px; padding-block: 4px; }
+.movie {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 136px;
+  flex-shrink: 0;
+  text-decoration: none;
+}
+.movie img {
+  width: 136px;
+  height: 196px;
+  object-fit: cover;
+  border-radius: 6px;
+  display: block;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.movie:hover img { transform: translateY(-4px); }
+.movie-title { color: var(--text-muted); font-size: var(--font-sm); line-height: 1.35; transition: color 0.15s ease; }
+.movie:hover .movie-title { color: var(--text-strong); }
+
+.album { width: 104px; height: 104px; flex-shrink: 0; display: block; }
+.album img {
+  width: 104px;
+  height: 104px;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+a.album:hover img { transform: translateY(-4px); }
+
+@media (max-width: 600px) {
+  .nav { flex-direction: column; align-items: flex-start; gap: 12px; }
+  /* Taller hit areas for a thumb, pulled back in by the negative margin so
+     the row sits where it did. No gap, so all five fit on one line at 320. */
+  .nav-links { margin-left: -8px; gap: 0; }
+  .nav-links a { padding: 12px 8px; margin-block: -6px; }
+  .collage-canvas { height: 380px; }
+}
+/* At 320 the five links come to 291px against 280. Less padding would take
+   X under 24px wide, so the type steps down instead, on these screens only. */
+@media (max-width: 359px) {
+  .nav-links a { font-size: var(--font-sm); }
+}
+
+
+/* ======================================================================
+   Greeting â€” rotates through languages, click to advance
+   ====================================================================== */
+.greeting {
+  display: inline-block;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  transition: color 0.15s ease;
+}
+/* Only the homepage's greeting is a button. On about and 404 the same style
+   is the page's heading, and it shouldn't look like it does anything. */
+h1.greeting { font: inherit; margin: 0; }
+button.greeting { cursor: pointer; }
+button.greeting:hover, button.greeting:focus-visible { color: var(--text-strong); outline: none; }
+.greeting-text {
+  display: inline-block;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.greeting-text.is-out { opacity: 0; transform: translateY(-3px); }
+
+/* ======================================================================
+   Chrome cluster â€” audio + theme
+   ====================================================================== */
+.chrome {
+  position: fixed;
+  top: max(20px, env(safe-area-inset-top, 0px));
+  right: max(20px, env(safe-area-inset-right, 0px));
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Below 764px the column runs under the cluster (three buttons on the
+   homepage, two elsewhere), and fixed, the icons sat on the copy as it
+   scrolled past. There they stay at the top of the page and scroll away
+   with the nav; body is the positioned box, so the note's offset still
+   lands them under it. */
+@media (max-width: 764px) {
+  .chrome { position: absolute; }
+}
+
+.audio-toggle,
+.sticker-reset {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  opacity: 0.55;
+  cursor: pointer;
+  transition: opacity 0.2s ease, color 0.2s ease, transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.audio-toggle:hover, .audio-toggle:focus-visible,
+.sticker-reset:not(:disabled):hover, .sticker-reset:focus-visible { opacity: 1; color: var(--text-strong); outline: none; }
+.audio-toggle:active, .sticker-reset:not(:disabled):active { transform: scale(0.92); }
+.audio-toggle svg, .sticker-reset svg { width: 16px; height: 16px; display: block; }
+/* Nothing to put back until something has moved */
+.sticker-reset:disabled { opacity: 0.22; cursor: default; }
+/* its display:grid would otherwise beat the hidden attribute on a phone */
+.sticker-reset[hidden] { display: none; }
+.audio-toggle .ico-on  { display: none; }
+.audio-toggle .ico-off { display: block; }
+.audio-toggle[aria-pressed="true"] .ico-on  { display: block; }
+.audio-toggle[aria-pressed="true"] .ico-off { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+}
+
+
+/* ======================================================================
+   Project rows â€” the icon is the hover indicator
+   ====================================================================== */
+/* Names start flush with the section labels; the mark hangs outside the
+   column in the left margin, so nothing indents and nothing shifts */
+.row-head { position: relative; }
+
+.row-mark {
+  position: absolute;
+  left: -26px;
+  top: 0;
+  width: 16px;
+  height: var(--lh);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.row-mark img {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  display: block;
+}
+.is-project:hover .row-mark,
+.is-project:focus-visible .row-mark { opacity: 1; transform: none; }
+
+/* ======================================================================
+   Gallery strip â€” avatar opens it inline, pushing the page down
+   ====================================================================== */
+.gallery {
+  width: 100%;
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.gallery.is-open { max-height: 230px; }
+
+.gallery-track {
+  display: flex;
+  gap: 8px;
+  padding: 16px 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.gallery-track::-webkit-scrollbar { display: none; }
+
+.gallery-card {
+  width: 149px;
+  height: 190px;
+  flex-shrink: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-24px);
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.34, 1.3, 0.64, 1);
+  scroll-snap-align: start;
+  border: none;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+.gallery-card.is-in { opacity: 1; transform: none; }
+.gallery-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.3s ease;
+}
+.gallery-card:hover img { transform: scale(1.04); }
+
+/* Avatar keeps its ring while the strip is open */
+.avatar-wrap.is-active {
+  background: conic-gradient(from 135deg, #0F6DFF, #00C6FF, #0040FF, #006FFF, #0F6DFF);
+}
+.avatar-wrap.is-active::after { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery { transition: none; }
+  .gallery-card { transition: none; opacity: 1; transform: none; }
+  .row-mark { transition: none; }
+}
+
+/* The left margin runs out on narrow screens, and there's no hover there
+   anyway, so the mark simply doesn't appear */
+@media (max-width: 640px) {
+  .row-mark { display: none; }
+}
+
+
+/* ======================================================================
+   Project cards - layered oklch gradients + grain
+   Method from jakub.kr/work/gradients: stack a couple of soft radial
+   lights over a linear body and blend them, interpolating `in oklch` so
+   the hue travels angularly and picks up tones between the stops.
+   Each card's three hues are its brand hue plus two neighbours.
+   ====================================================================== */
+.cards-section { width: 100%; }
+
+.cards {
+  display: flex;
+  gap: 14px;
+  width: 100vw;
+  max-width: 100vw;
+  margin-left: calc(50% - 50vw);
+  padding-inline: max(24px, calc(50vw - 270px));
+  padding-block: 4px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.cards::-webkit-scrollbar { display: none; }
+
+.card {
+  position: relative;
+  flex-shrink: 0;
+  width: 208px;
+  aspect-ratio: 2 / 3;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 16px;
+  text-decoration: none;
+  isolation: isolate;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.card:hover { transform: translateY(-4px); }
+
+/* Grain. feTurbulence rendered once as a data URI, tiled and blended so it
+   sits in the colour rather than on top of it. */
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.45;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='5' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 160px 160px;
+}
+
+/* Everything readable sits above the grain */
+.card-mark, .card-body { position: relative; z-index: 2; }
+
+.card-mark { width: 26px; height: 26px; display: block; }
+.card-mark img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  /* Marks go monochrome white so five different brand palettes don't
+     fight the five different card gradients */
+  filter: brightness(0) invert(1);
+  opacity: 0.95;
+}
+
+.card-body { display: flex; flex-direction: column; gap: 6px; }
+.card-name {
+  color: #fff;
+  font-size: var(--font-fixed);
+  font-weight: 500;
+  line-height: 1.25;
+}
+.card-desc {
+  color: rgba(255, 255, 255, 0.95);
+  font-size: var(--font-fixed-sm);
+  line-height: 1.38;
+}
+
+.card-costgraph {
+  --atlas-black: #111111;
+  --atlas-ink: #20211F;
+  --atlas-sage: #898D82;
+  --atlas-ivory: #E7E9DF;
+  --atlas-white: #F7FAFF;
+  --vg: 0.08;
+  background:
+    radial-gradient(ellipse 66% 32% at var(--l3x) var(--l3y), color-mix(in srgb, var(--atlas-ivory) 8%, transparent), transparent 64%),
+    radial-gradient(ellipse 96% 52% at var(--l1x) var(--l1y), color-mix(in srgb, var(--atlas-sage) 28%, transparent), transparent 60%),
+    radial-gradient(ellipse 88% 48% at var(--l2x) var(--l2y), var(--atlas-black), transparent 58%),
+    linear-gradient(165deg, var(--atlas-black), var(--atlas-ink) 63%, var(--atlas-sage) 100%);
+}
+.card-costgraph .card-name { color: var(--atlas-white); }
+.card-costgraph .card-desc { color: var(--atlas-ivory); }
+.card-luotain, .lyte-brand {
+  --lyte-forest: #103A2F;
+  --lyte-lime: #9FC735;
+  --lyte-bright: #C6E660;
+  --lyte-white: #EAF2ED;
+}
+.card-luotain {
+  --vg: 0.1;
+  background:
+    radial-gradient(ellipse 66% 32% at var(--l3x) var(--l3y), color-mix(in srgb, var(--lyte-bright) 12%, transparent), transparent 64%),
+    radial-gradient(ellipse 96% 52% at var(--l1x) var(--l1y), color-mix(in srgb, var(--lyte-lime) 18%, transparent), transparent 60%),
+    radial-gradient(ellipse 88% 48% at var(--l2x) var(--l2y), var(--lyte-forest), transparent 58%),
+    linear-gradient(165deg, var(--lyte-forest) 55%, var(--lyte-lime) 96%, var(--lyte-bright));
+}
+.card-luotain .card-mark img { filter: none; opacity: 1; }
+.card-luotain .card-name, .card-luotain .card-desc { color: var(--lyte-white); }
+.lyte-brand { background: var(--lyte-forest); padding: 10% 0; border-radius: 12px; margin: 2rem 0; }
+.lyte-brand img { display: block; width: 42%; margin: auto; }
+.card-yote {
+  --library-background: #111111;
+  --library-card: #181818;
+  --library-border: #262626;
+  --library-muted: #A3A3A3;
+  --library-focus: #B7BCAD;
+  --vg: 0.08;
+  background:
+    radial-gradient(ellipse 66% 32% at var(--l3x) var(--l3y), color-mix(in srgb, var(--library-muted) 10%, transparent), transparent 64%),
+    radial-gradient(ellipse 96% 52% at var(--l1x) var(--l1y), color-mix(in srgb, var(--library-focus) 24%, transparent), transparent 60%),
+    radial-gradient(ellipse 88% 48% at var(--l2x) var(--l2y), color-mix(in srgb, var(--library-background) 70%, transparent), transparent 58%),
+    linear-gradient(165deg, var(--library-card), var(--library-border) 64%, color-mix(in srgb, var(--library-muted) 48%, var(--library-border)) 100%);
+}
+.card-yote .card-name { color: #E7E9DF; }
+.card-yote .card-desc { color: #ECECEC; }
+.card-lonar {
+  --cyber-midnight: #090B10;
+  --cyber-surface: #171A22;
+  --cyber-mint: #4CC38A;
+  --vg: 0.08;
+  background:
+    radial-gradient(ellipse 66% 32% at var(--l3x) var(--l3y), rgba(255,255,255,.05), transparent 64%),
+    radial-gradient(ellipse 96% 52% at var(--l1x) var(--l1y), color-mix(in srgb, var(--cyber-mint) 16%, transparent), transparent 60%),
+    radial-gradient(ellipse 88% 48% at var(--l2x) var(--l2y), var(--cyber-midnight), transparent 58%),
+    linear-gradient(165deg, var(--cyber-midnight), var(--cyber-surface) 60%, color-mix(in srgb, var(--cyber-mint) 68%, var(--cyber-surface)) 100%);
+}
+.card-lonar .card-name { color: #EEF0F5; }
+.card-lonar .card-desc { color: #A3A9B8; }
+.card-lonar .card-mark {
+  background: var(--cyber-mint);
+  mask: url('/icons/attendance.svg') center / contain no-repeat;
+}
+.card-lonar .card-mark img { opacity: 0; }
+.card-kernui {
+  --vg: 0.08;
+  background:
+    radial-gradient(ellipse 66% 32% at var(--l3x) var(--l3y), #EBEEFF26, transparent 64%),
+    radial-gradient(ellipse 96% 52% at var(--l1x) var(--l1y), #3B5BFF70, transparent 60%),
+    radial-gradient(ellipse 88% 48% at var(--l2x) var(--l2y), #10131C80, transparent 58%),
+    linear-gradient(165deg, #10131C, #252D45 46%, #3B5BFF 81%, #5271FF);
+}
+.card-kernui .card-mark { width: 40px; }
+.card-kernui .card-mark img { filter: none; opacity: 1; }
+.card-kernui .card-name, .card-kernui .card-desc { color: #F5F7FF; }
+.yoink-brand { padding: 10% 0; margin: 2rem 0; border-radius: 12px; background: #F5F6FB; }
+.yoink-brand img { display: block; width: 65%; margin: auto; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+}
+
+.cards-label {
+  color: var(--text-muted);
+  font-size: var(--font);
+  line-height: var(--lh);
+  font-weight: 400;
+  margin-bottom: 8px;
+}
+
+/* ======================================================================
+   Drifting lights
+   Registered so the browser can interpolate them; without @property these
+   resolve as static values and the gradient simply sits still.
+   ====================================================================== */
+@property --l1x { syntax: '<percentage>'; inherits: true; initial-value: 76%; }
+@property --l1y { syntax: '<percentage>'; inherits: true; initial-value: 6%; }
+@property --l2x { syntax: '<percentage>'; inherits: true; initial-value: 8%; }
+@property --l2y { syntax: '<percentage>'; inherits: true; initial-value: 30%; }
+@property --l3x { syntax: '<percentage>'; inherits: true; initial-value: 52%; }
+@property --l3y { syntax: '<percentage>'; inherits: true; initial-value: 22%; }
+
+:root {
+  --l1x: 76%; --l1y: 6%;
+  --l2x: 8%;  --l2y: 30%;
+  --l3x: 52%; --l3y: 22%;
+}
+
+/* Three different paths per light. Four stops rather than two, so a light
+   traces a loop around the card instead of sliding back and forth along
+   the same line. */
+@keyframes l1-a {
+  0%,100% { --l1x: 78%; --l1y: 8%; }
+  25%     { --l1x: 30%; --l1y: 26%; }
+  50%     { --l1x: 12%; --l1y: 62%; }
+  75%     { --l1x: 58%; --l1y: 40%; }
+}
+@keyframes l1-b {
+  0%,100% { --l1x: 14%; --l1y: 18%; }
+  33%     { --l1x: 86%; --l1y: 44%; }
+  66%     { --l1x: 46%; --l1y: 66%; }
+}
+@keyframes l1-c {
+  0%,100% { --l1x: 50%; --l1y: 64%; }
+  30%     { --l1x: 88%; --l1y: 12%; }
+  70%     { --l1x: 18%; --l1y: 34%; }
+}
+
+@keyframes l2-a {
+  0%,100% { --l2x: 10%; --l2y: 34%; }
+  30%     { --l2x: 62%; --l2y: 66%; }
+  65%     { --l2x: 90%; --l2y: 16%; }
+}
+@keyframes l2-b {
+  0%,100% { --l2x: 88%; --l2y: 58%; }
+  25%     { --l2x: 44%; --l2y: 10%; }
+  50%     { --l2x: 6%;  --l2y: 46%; }
+  75%     { --l2x: 70%; --l2y: 30%; }
+}
+@keyframes l2-c {
+  0%,100% { --l2x: 34%; --l2y: 12%; }
+  40%     { --l2x: 8%;  --l2y: 60%; }
+  75%     { --l2x: 76%; --l2y: 52%; }
+}
+
+@keyframes l3-a {
+  0%,100% { --l3x: 54%; --l3y: 20%; }
+  35%     { --l3x: 16%; --l3y: 52%; }
+  70%     { --l3x: 84%; --l3y: 62%; }
+}
+@keyframes l3-b {
+  0%,100% { --l3x: 20%; --l3y: 62%; }
+  25%     { --l3x: 72%; --l3y: 24%; }
+  55%     { --l3x: 92%; --l3y: 54%; }
+  80%     { --l3x: 40%; --l3y: 6%; }
+}
+@keyframes l3-c {
+  0%,100% { --l3x: 90%; --l3y: 36%; }
+  45%     { --l3x: 24%; --l3y: 14%; }
+  75%     { --l3x: 56%; --l3y: 68%; }
+}
+
+/* Each card gets its own combination of paths, its own three periods, and a
+   negative delay so it starts mid-loop. Nothing shares a period with
+   anything else, and none of the periods divide evenly into another, so the
+   three lights on one card never resynchronise and no two cards match. */
+.card {
+  animation:
+    var(--a1, l1-a) var(--d1, 19s) ease-in-out var(--o1, 0s) infinite,
+    var(--a2, l2-a) var(--d2, 23s) ease-in-out var(--o2, 0s) infinite,
+    var(--a3, l3-a) var(--d3, 29s) ease-in-out var(--o3, 0s) infinite;
+}
+
+.card-costgraph { --a1: l1-a; --a2: l2-b; --a3: l3-c; --d1: 21s; --d2: 34s; --d3: 27s; --o1: -4s;  --o2: -17s; --o3: -9s;  }
+.card-luotain   { --a1: l1-c; --a2: l2-a; --a3: l3-b; --d1: 31s; --d2: 19s; --d3: 41s; --o1: -13s; --o2: -6s;  --o3: -22s; }
+.card-yote      { --a1: l1-b; --a2: l2-c; --a3: l3-a; --d1: 26s; --d2: 44s; --d3: 33s; --o1: -21s; --o2: -2s;  --o3: -15s; }
+.card-lonar     { --a1: l1-a; --a2: l2-c; --a3: l3-b; --d1: 37s; --d2: 23s; --d3: 29s; --o1: -8s;  --o2: -26s; --o3: -3s;  }
+.card-kernui    { --a1: l1-c; --a2: l2-b; --a3: l3-a; --d1: 24s; --d2: 39s; --d3: 46s; --o1: -18s; --o2: -11s; --o3: -31s; }
+
+/* The drift repaints every frame on the main thread, so it only runs where
+   someone can see it: never with the row scrolled away (app.js sets is-off),
+   and not on touch screens, where it was most of a phone's idle work. */
+.cards.is-off .card { animation-play-state: paused; }
+@media (hover: none) {
+  .card { animation-play-state: paused; }
+}
+
+/* The lights are free to wander anywhere on the card, so the text can't
+   rely on the gradient's own stops to stay readable. This is the layer it
+   sits on instead: a local scrim, as dark as each card's --vg says. It runs
+   from the top down, under the mark, name and line, and is drawn below in
+   "Cards with product". */
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { animation: none; }
+}
+
+
+
+/* Greeting stays lowercase whatever language it lands on, without
+   mangling the source text or its lang attribute */
+.greeting-text { text-transform: lowercase; }
+
+/* ======================================================================
+   Case study pages
+   Same shell as the homepage. The hero sits the real product screenshot
+   on that project's own gradient, so the page opens on the work itself.
+   ====================================================================== */
+.crumb { display: flex; align-items: center; gap: 8px; color: var(--text-muted); }
+.crumb a { color: var(--text-muted); text-decoration: none; transition: color 0.15s ease; }
+.crumb a:hover { color: var(--text-strong); }
+.crumb [aria-current] { color: var(--text-strong); }
+
+.study-head { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+
+.study-hero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 26px 26px 0;
+}
+.study-hero img,
+.study-hero video {
+  width: 100%;
+  max-height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 6px 6px 0 0;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.45);
+  display: block;
+}
+
+.study-pills { display: flex; gap: 4px; flex-wrap: wrap; }
+.study-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--hover);
+  color: var(--text-strong);
+  font-size: var(--font-sm);
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: nowrap;
+}
+a.study-pill { padding-left: 6px; }
+a.study-pill:hover { background: color-mix(in srgb, var(--hover) 68%, var(--text-muted)); }
+.study-pill-mark { width: 14px; height: 14px; flex-shrink: 0; }
+.study-pill-mark img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+.study-section { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.study-label { color: var(--text-muted); font-size: var(--font); line-height: var(--lh); font-weight: 400; }
+
+/* Read by screen readers, not shown */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.study-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--text-strong);
+  max-width: 620px;
+}
+.study-content ul { padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+
+
+@media (max-width: 600px) {
+  .study-hero { aspect-ratio: 4 / 3; padding: 16px 16px 0; }
+}
+
+/* Sub-headings inside a study, so a long section reads as parts rather
+   than one run of prose */
+.study-subhead {
+  font-size: var(--font);
+  line-height: var(--lh);
+  font-weight: 500;
+  color: var(--text-strong);
+  margin-top: 10px;
+}
+.study-content > .study-subhead:first-child { margin-top: 0; }
+
+/* A staged figure, as the case studies have it: a neutral platform with one
+   or two shots sitting on it. Height is fixed and images are contained, so a
+   tall mobile screenshot sits inside the stage instead of running to 1600px
+   at full column width. */
+.study-figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  max-width: none;
+  height: 300px;
+  margin: 6px 0;
+  padding: 18px;
+  background: var(--hover);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.study-figure img,
+.study-figure video {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: 4px;
+  display: block;
+}
+/* A lone wide shot can use the full stage rather than being boxed in */
+.study-figure[data-n="1"] img,
+.study-figure[data-n="1"] video { max-width: 100%; }
+
+@media (max-width: 600px) {
+  .study-figure { height: 220px; padding: 12px; gap: 10px; }
+}
+
+/* SVG feature panels are drawn on white, so the grey screenshot stage shows
+   as a halo around them */
+.study-figure:has(img[src$=".svg"]) { background: transparent; padding: 0; height: auto; align-items: stretch; }
+/* Panels are shown whole at their own aspect: a fixed-height stage cropped
+   them mid-word, and side by side each takes an equal share of the row */
+.study-figure:has(img[src$=".svg"]) img { border-radius: 8px; flex: 1 1 0; min-width: 0; width: 100%; height: auto; }
+
+/* ======================================================================
+   Study header
+   A study used to open on a screenshot: no name, no one-liner, no role or
+   year above the fold, and the site link arriving small and late. This puts
+   all four first, which also means the intro no longer has to explain what
+   the thing is before the voice can start.
+   ====================================================================== */
+.study-title { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.study-title h1 {
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--text-strong);
+}
+.study-lede {
+  max-width: 560px;
+  color: var(--text);
+}
+.study-title .study-pills { margin-top: 2px; }
+
+/* ======================================================================
+   Project pages, read as a document
+   A rail on the left: back to the index, then the page's sections (app.js
+   fills them in from the h2s), the one you're reading marked. The column
+   opens on the name at reading size with the facts under it in grey, the
+   way an article gives its title and date, and each section starts at a
+   heading with a hairline run out to the right.
+   ====================================================================== */
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: 52px;
+  font-size: var(--font-sm);
+  line-height: 20px;
+}
+.rail-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.rail-back svg { width: 13px; height: 13px; flex-shrink: 0; }
+.rail-toc { display: flex; flex-direction: column; }
+.rail-toc a {
+  width: fit-content;
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.rail-back:hover, .rail-back:focus-visible,
+.rail-toc a:hover, .rail-toc a:focus-visible,
+.rail-toc a[aria-current] { color: var(--text-strong); outline: none; }
+/* Pinned beside the column where there's room for it; where there isn't,
+   only the way back stays, at the top of the column */
+@media (min-width: 1080px) {
+  .rail { position: fixed; top: 88px; left: 56px; width: 180px; z-index: 2; }
+}
+@media (max-width: 1079px) {
+  .rail { gap: 0; }
+  .rail-toc { display: none; }
+}
+
+/* the name at reading size, the facts under it, then the intro */
+.study > .study-title { gap: 0; }
+.study > .study-title h1 {
+  font-size: 15px;
+  line-height: 23px;
+  letter-spacing: 0;
+  order: 0;
+}
+.study > .study-title .study-pills { order: 1; display: block; margin-top: 2px; }
+.study > .study-title .study-lede { order: 2; margin-top: 20px; }
+/* The pills become one grey line, link Â· role Â· years, that wraps like a
+   sentence. The dot is held to the item before it (no-break spaces) and
+   the line may only break after it, so a wrapped line never starts on one. */
+.study > .study-title .study-pill {
+  display: inline;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: var(--font);
+  line-height: var(--lh);
+  white-space: normal;
+}
+.study > .study-title .study-pill:not(:last-child)::after { content: '\00a0\00a0Â·\00a0 '; }
+/* a link carries its arrow, then the dot */
+.study > .study-title a.study-pill::after { content: '\00a0â†—\FE0E'; }
+.study > .study-title a.study-pill:not(:last-child)::after { content: '\00a0â†—\FE0E\00a0\00a0Â·\00a0 '; }
+.study > .study-title .study-pill-mark { display: none; }
+.study > .study-title a.study-pill { transition: color 0.15s ease; }
+.study > .study-title a.study-pill:hover { background: none; color: var(--text-strong); }
+
+/* each section opens on its name and a hairline to the edge of the column */
+.rail ~ .study-section { margin-top: 20px; scroll-margin-top: 40px; }
+.rail ~ .study-section .study-label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: var(--text-strong);
+  font-weight: 500;
+}
+.rail ~ .study-section .study-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+/* A study used to stop dead and drop into the articles block. */
+.study-next {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 0;
+  border-top: 1px solid var(--rule);
+  text-decoration: none;
+  color: inherit;
+}
+.study-next-label { color: var(--text-muted); }
+.study-next-name {
+  color: var(--text-strong);
+  font-weight: 500;
+  transition: opacity 0.15s ease;
+}
+.study-next:hover .study-next-name { opacity: 0.65; }
+
+@media (max-width: 600px) {
+  .study-title h1 { font-size: 22px; }
+}
+
+/* ======================================================================
+   Sound note
+   One line on arrival, because a site that makes noise should say so
+   before it makes any. It pushes the page and the toggles down rather
+   than covering them, so the speaker it points at stays reachable while
+   the note is up.
+   ====================================================================== */
+.sound-note {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 46px;
+  /* 6.06:1 against white â€” AA with room to spare at this size */
+  background: #1257e0;
+  color: #fff;
+  font-size: var(--font-sm);
+  line-height: 1;
+  transform: translateY(-100%);
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+body.has-note .sound-note { transform: none; }
+
+.sound-note button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.sound-note-off {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  opacity: 0.88;
+  transition: opacity 0.2s ease;
+}
+.sound-note-off:hover, .sound-note-off:focus-visible { opacity: 1; outline: none; }
+
+.sound-note-x {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right, 0px));
+  top: 50%;
+  translate: 0 -50%;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+}
+.sound-note-x:hover, .sound-note-x:focus-visible { opacity: 1; outline: none; }
+.sound-note-x svg { width: 10px; height: 10px; display: block; }
+
+/* The page and the toggles sit below it. The head script decides before the
+   first paint whether the note will show (html.note), so its 32px are
+   there from the first frame and only the bar itself slides in: nothing on
+   the page moves on arrival. body.has-note, which app.js adds once the bar
+   exists, holds the same space. Closing it is something the visitor did,
+   so that direction animates: the space eases shut as the bar leaves. */
+html.note body,
+body.has-note { padding-top: 32px; }
+body:not(.has-note) { transition: background-color 0.3s ease, color 0.3s ease,
+                                  padding-top 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+.chrome { transition: top 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+html.note .chrome,
+body.has-note .chrome { top: calc(max(20px, env(safe-area-inset-top, 0px)) + 32px); }
+
+@media (max-width: 560px) {
+  /* The speaker is still up there; on a phone the sentence is the part
+     that has to survive */
+  .sound-note-where { display: none; }
+  .sound-note { padding: 0 40px 0 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sound-note, body, body:not(.has-note), .chrome { transition: none; }
+}
+
+/* ======================================================================
+   Stickers
+   In a heap at the foot of the page, laid out like the about page's
+   collage, loose to be dragged anywhere. The die-cut border and the rim
+   shade are drawn once per sticker on a canvas (app.js), so the white
+   follows each shape exactly at the screen's pixel density.
+   ====================================================================== */
+body { position: relative; }
+
+/* The heap's room in the page, so the footer sits under it and it covers
+   nothing. app.js sets the exact height; this is the same sum (the board's
+   height, scaled with the window from 913px wide, never under half) so the
+   footer doesn't move when it does. */
+.sticker-pile {
+  height: clamp(220px, calc((100vw - 32px) * 0.4808), 439px);
+  margin-top: 32px;
+}
+
+.stickers {
+  position: absolute;
+  inset: 0;
+  z-index: 5;                 /* over the page, under the toggles and the note */
+  overflow: hidden;           /* hanging off the edge must never widen the page */
+  overflow: clip;
+  pointer-events: none;
+}
+
+.sticker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  will-change: transform;
+  /* Two shadows: one tight contact shadow so the white edge holds on a
+     white page, one soft one for how far it sits off it */
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.14))
+          drop-shadow(0 5px 10px rgb(0 0 0 / 0.09));
+  transition: filter 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sticker.is-held {
+  cursor: grabbing;
+  filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.12))
+          drop-shadow(0 18px 26px rgb(0 0 0 / 0.2));
+}
+/* The canvas carries the die-cut border past the sticker's own box */
+.sticker canvas {
+  display: block;
+  max-width: none;
+  pointer-events: none;
+}
+/* On touch, a vertical swipe that starts on a sticker scrolls the page; the
+   sticker only picks up once the finger moves sideways (app.js) */
+@media (pointer: coarse) {
+  .sticker { touch-action: pan-y; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticker { transition: none; }
+}
+
+/* ======================================================================
+   YÃ¶te study
+   The live fields sit on the same grey stage the screenshots use. YÃ¶te's
+   own surface and text tokens are pointed at the site's, at the stage, so
+   the fields read as part of the page in both themes; the purple accent is
+   the product's and stays. The focus rings are composed from bg-default, so
+   they are restated here or they'd keep YÃ¶te's baked-in ring.
+   ====================================================================== */
+.study-content code {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 0.88em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--hover);
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+.study-content em { font-style: italic; }
+
+.study-figure-tall { height: auto; padding: 18px; }
+.study-figure-tall img { width: 100%; height: auto; }
+
+.yote-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  width: 100%;
+  margin: 6px 0;
+  padding: 36px 24px;
+  border-radius: 8px;
+  background: var(--hover);
+  /* the widest field is the 380px code row; keep every field on that column */
+  align-items: center;
+}
+.yote-slot { width: 100%; max-width: 380px; }
+.yote-stage {
+  --yote-bg-default: var(--page);
+  --yote-text-strong: var(--text-strong);
+  --yote-popover-bg: var(--page);
+  --yote-focus-active: 0 0 0 2px var(--yote-bg-default), 0 0 0 4px var(--yote-purple-alpha-24);
+  --yote-focus-error: 0 0 0 2px var(--yote-bg-default), 0 0 0 4px var(--yote-error-faint);
+  font-size: 14px;
+}
+/* iOS zooms the page into any field under 16px when it takes focus. YÃ¶te
+   already lifts the password and phone fields on touch; these are the text
+   fields it misses. A stopgap until it ships in yote-ui and is re-copied.
+   The country search lives in a popover portalled to body, outside the
+   stage, so it is reached through its panel. */
+@media (pointer: coarse) {
+  .yote-stage .yote-input-control,
+  .yote-stage .yote-ta-input,
+  .yote-pop-panel .yote-pop-search-input { font-size: 16px; letter-spacing: 0.32px; }
+}
+@media (max-width: 600px) {
+  .yote-stage { padding: 24px 16px; gap: 26px; }
+}
+
+/* ======================================================================
+   Playground (explorations.html)
+   A dense mosaic, as the old page had it: two columns of 4:3 tiles that
+   break out of the 540px column to 980px, one column on a phone. Tiles
+   open in the lightbox (explorations.js), which steps through the lot.
+   ====================================================================== */
+.explore-sites a.study-pill { padding-left: 10px; }
+.explore-sites svg { color: var(--text-muted); flex-shrink: 0; }
+
+.explore-section { width: 100%; }
+.explore-grid {
+  --explore-w: min(980px, calc(100vw - 32px));
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  width: var(--explore-w);
+  /* centred on the column, whatever the column's own width */
+  margin-left: calc((100% - var(--explore-w)) / 2);
+}
+.explore-cell {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--hover);
+  isolation: isolate;
+}
+.explore-open {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: zoom-in;
+}
+.explore-open:focus-visible { outline: 2px solid var(--text-strong); outline-offset: -2px; }
+.explore-open img,
+.explore-open video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s cubic-bezier(0.2, 0.88, 0.24, 1);
+}
+.explore-open:hover img,
+.explore-open:hover video { transform: scale(1.02); }
+/* Nearly every tile is baked on white, and in dark theme the grid became a
+   wall of bright holes. Each one sits on a thin dark mat with a hairline
+   instead, so the white reads as a stage that was put there. The button
+   clips the hover zoom so it stays inside the mat. */
+
+/* No loading shimmer: the tiles are lazy, so the ones below the fold never
+   loaded and kept it running for good. The cell's own grey is the
+   placeholder. */
+
+@media (max-width: 680px) {
+  .explore-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The shared lightbox, widened for screenshots and recordings */
+.lightbox--wide .lb-inner { max-width: min(1100px, 92vw); gap: 12px; }
+.lb-stage { display: flex; align-items: center; justify-content: center; width: 100%; }
+.lightbox--wide .lb-img,
+.lb-video {
+  width: auto;
+  max-width: 100%;
+  max-height: 78vh;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.12);
+  display: block;
+}
+.lb-video { background: var(--hover); }
+/* Sat over the media rather than hanging off it, so they stay on screen */
+.lightbox--wide .lb-prev { left: 8px; }
+.lightbox--wide .lb-next { right: 8px; }
+.lb-count {
+  color: var(--text-muted);
+  font-size: var(--font-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explore-open img, .explore-open video { transition: none; }
+}
+
+/* ======================================================================
+   Writing (articles/*.html)
+   The old article hero: a figure on a yellow gradient with four textures
+   soft-lit over it. Positions are the original pixel layout (572 x 300)
+   as percentages, so it scales with the column instead of cropping.
+   ====================================================================== */
+.article-hero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 572 / 300;
+  border-radius: 10px;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(180deg, #fdcc3d 0%, #fddc7c 100%);
+}
+.article-hero img {
+  position: absolute;
+  max-width: none;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+.article-hero-overlay { mix-blend-mode: soft-light; }
+.article-hero-a { left: -9.79%;  top: 0;       width: 56.99%; height: 109%; }
+.article-hero-b { left: -4.72%;  top: -1.67%;  width: 98.78%; height: 94.33%; }
+.article-hero-c { left: 61.54%;  top: -15.33%; width: 56.64%; height: 137.67%; }
+.article-hero-d { left: 37.41%;  top: 23%;     width: 69.23%; height: 154%; }
+.article-hero-main { left: 16.96%; top: 10%;   width: 78.32%; height: 93.33%; }
+
+/* ======================================================================
+   Earlier work
+   A role row with one line under it. The note sits on the row's text
+   column. A row with nowhere to go (the degree) is set in body text, so it
+   doesn't pass for a link beside the ones that are.
+   ====================================================================== */
+.row-note {
+  color: var(--text);
+  margin: -2px 0 10px;
+}
+.row-note:last-child { margin-bottom: 0; }
+.link-row-static .row-name { color: var(--text); }
+
+/* ======================================================================
+   Resume
+   The same page doubles as the PDF: print hides the site around it and
+   sets it as a document. resume.pdf is rendered from this page
+   (scripts/resume/pdf.mjs), so the two can't drift apart.
+   ====================================================================== */
+.cv-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; width: 100%; }
+.cv-title h1 { font-size: 24px; line-height: 1.2; font-weight: 500; letter-spacing: -0.01em; color: var(--text-strong); }
+.cv-sub { margin-top: 4px; color: var(--text-muted); }
+.cv-download { flex-shrink: 0; }
+.cv-download svg { width: 14px; height: 14px; }
+a.cv-download { padding-left: 8px; }
+
+.cv-contact { display: flex; flex-wrap: wrap; gap: 4px 8px; color: var(--text-muted); margin-top: -18px; }
+
+.cv-section { display: flex; flex-direction: column; gap: 12px; width: 100%; }
+.cv-section .study-label { font-size: var(--font); font-weight: 400; }
+.cv-body { display: flex; flex-direction: column; gap: 18px; color: var(--text-strong); }
+.cv-item { display: flex; flex-direction: column; gap: 6px; }
+.cv-role { display: block; text-decoration: none; color: inherit; }
+.cv-role .row-name { font-weight: 500; }
+a.cv-role:is(:hover, :focus-visible) .row-name {
+  text-decoration: underline 1px;
+  text-underline-offset: 3px;
+}
+.cv-item ul { padding-left: 18px; display: flex; flex-direction: column; gap: 4px; color: var(--text); }
+.cv-code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 0.9em; }
+.cv-skills { gap: 12px; }
+.cv-skills p {
+  display: grid;
+  grid-template-columns: 5em minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: baseline;
+  color: var(--text);
+}
+.cv-skills span { color: var(--text-muted); }
+@media (max-width: 480px) {
+  .cv-skills p { grid-template-columns: 1fr; row-gap: 2px; }
+}
+
+@media (max-width: 600px) {
+  .cv-head { flex-direction: column; align-items: flex-start; }
+}
+
+@media print {
+  @page { size: A4; margin: 13mm 16mm; }
+  html, html[data-theme="light"] {
+    --page: #fff; --text-strong: #111; --text: #3a3a3a; --text-muted: #6b6b6b; --rule: rgba(0,0,0,.12);
+    color-scheme: light;
+  }
+  /* The PDF was set at the old type scale; held there so the screen's larger
+     type doesn't reflow resume.pdf. [data-theme] so it outranks the
+     :root, [data-theme="light"] tokens above. */
+  html, html[data-theme] {
+    --font: 13.5px; --lh: 21px; --font-sm: 12px;
+    --font-fixed: 12.5px; --font-fixed-sm: 11px;
+  }
+  body { background: #fff; font-size: 9pt; line-height: 1.4; transition: none; }
+  .chrome, .nav, .crumb, .player, footer, .stickers, .sticker-pile, .sound-note, .cv-download, .gallery { display: none !important; }
+  .appear { opacity: 1 !important; animation: none !important; transform: none !important; }
+  .content { width: auto; max-width: none; padding: 0; gap: 12px; }
+  .cv-title h1 { font-size: 20pt; }
+  .cv-contact { margin-top: -10px; }
+  .cv-contact a { text-decoration: none; }
+  .cv-item { break-inside: avoid; }
+  .cv-section { gap: 6px; }
+  .cv-section .study-label { break-after: avoid; }
+  .cv-body { gap: 8px; }
+  .cv-item { gap: 3px; }
+  .cv-item ul { gap: 1px; }
+  .cv-skills { gap: 2px; }
+}
+
+/* ======================================================================
+   Card to case study
+   Each work card on the homepage and the hero on its case study share a
+   view-transition-name, so following the card grows it into the hero, and
+   going back shrinks the hero into the card. Cross-document, no JS; browsers
+   without support just navigate.
+   ====================================================================== */
+@view-transition { navigation: auto; }
+
+.cards .card-luotain,   .study-hero.card-luotain   { view-transition-name: work-luotain; }
+.cards .card-costgraph, .study-hero.card-costgraph { view-transition-name: work-costgraph; }
+.cards .card-yote,      .study-hero.card-yote      { view-transition-name: work-yote; }
+.cards .card-lonar,     .study-hero.card-lonar     { view-transition-name: work-lonar; }
+.cards .card-kernui,    .study-hero.card-kernui    { view-transition-name: work-kernui; }
+
+::view-transition-group(work-luotain),
+::view-transition-group(work-costgraph),
+::view-transition-group(work-yote),
+::view-transition-group(work-lonar),
+::view-transition-group(work-kernui) {
+  /* Navigation is something people do again and again: quick, not a show */
+  animation-duration: 0.38s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* No object-fit here. The card is portrait and the hero is wide, and
+   cover-scaling either one while the box changes shape makes the zoom rise
+   and fall mid-flight, which reads as a shake. At their own aspect, pinned
+   top and clipped by the pair, both scale in one direction only.
+   No radius on the pair either: each snapshot carries its own corners, so
+   the square card grows into the rounded hero and back without the cards
+   all rounding off the moment one is clicked. */
+::view-transition-image-pair(work-luotain),
+::view-transition-image-pair(work-costgraph),
+::view-transition-image-pair(work-yote),
+::view-transition-image-pair(work-lonar),
+::view-transition-image-pair(work-kernui) {
+  overflow: hidden;          /* the taller snapshot is cut at the box, not spilled */
+}
+/* Card to hero: the card's snapshot is held at its own size and gone in a
+   blink. Left to scale with the box, its 14px name swelled to about 36px
+   over the product shot. Only on the way in, where the old snapshot is the
+   card (the new page has the hero); on the way back the old one is the
+   hero, which shrinks into the card as it is. */
+:root:has(.study-hero)::view-transition-old(work-luotain),
+:root:has(.study-hero)::view-transition-old(work-costgraph),
+:root:has(.study-hero)::view-transition-old(work-yote),
+:root:has(.study-hero)::view-transition-old(work-lonar),
+:root:has(.study-hero)::view-transition-old(work-kernui) {
+  inline-size: auto;
+  block-size: auto;
+  animation: vt-out 0.12s ease-out both;
+}
+@keyframes vt-out { to { opacity: 0; } }
+/* and on the way back the card is the new snapshot, so it is held at its
+   own size there: the hero shrinks onto it rather than the card's text
+   starting out swollen and shrinking with the box */
+:root:has(.cards)::view-transition-new(work-luotain),
+:root:has(.cards)::view-transition-new(work-costgraph),
+:root:has(.cards)::view-transition-new(work-yote),
+:root:has(.cards)::view-transition-new(work-lonar),
+:root:has(.cards)::view-transition-new(work-kernui) {
+  inline-size: auto;
+  block-size: auto;
+}
+
+/* The page itself hands over rather than double-exposing: the old one is
+   mostly gone before the new one starts, so the two sets of text never sit
+   on top of each other at half strength. */
+::view-transition-old(root) { animation-duration: 0.12s; }
+::view-transition-new(root) { animation-duration: 0.2s; animation-delay: 0.06s; animation-fill-mode: both; }
+
+html.vt-in .study-head.appear,
+html.vt-in .cards-section.appear { animation: none; opacity: 1; }
+/* The nav is the same on both pages, so it holds still instead of dipping
+   out and fading back in under the transition */
+html.vt-in .nav.appear { animation: none; opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+
+/* ======================================================================
+   Framed hero
+   The case study's cover: the project's mark and name, one line, and the
+   product rising from the bottom edge, cut off by the card, on the same
+   gradient as its homepage card.
+   ====================================================================== */
+.study-hero-framed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 6% 0 0;
+  text-align: center;
+  color: #fff;
+}
+.study-hero-framed .hero-brand {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.study-hero-framed .hero-brand img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  border-radius: 0;
+  box-shadow: none;
+  filter: brightness(0) invert(1);
+}
+.study-hero-framed .hero-line {
+  position: relative;
+  z-index: 2;
+  margin-top: 3.2%;
+  max-width: 72%;
+  font-size: clamp(16px, 3.7vw, 21px);
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.12);
+}
+/* The shot is wider than the space left and runs off the bottom edge */
+.study-hero-framed .hero-shot {
+  flex: none;
+  width: 80%;
+  height: auto;
+  max-height: none;
+  margin-top: 5.5%;
+  background: #fff;
+  object-fit: cover;
+  object-position: top center;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 18px 50px -12px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+@media (max-width: 600px) {
+  .study-hero-framed { aspect-ratio: 4 / 3.4; padding: 8% 0 0; }
+  .study-hero-framed .hero-brand { font-size: 13px; }
+  .study-hero-framed .hero-brand img { width: 15px; height: 15px; }
+  .study-hero-framed .hero-shot { width: 86%; margin-top: 6%; }
+}
+
+/* ======================================================================
+   Work row
+   The row starts on the text column at every width and runs off the right
+   edge. Two step buttons sit beside the label at every width, since the
+   scrollbar is hidden and a wheel only scrolls down; they grey out at
+   either end, and when a very wide screen fits all five.
+   ====================================================================== */
+.cards-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cards-head .cards-label { margin-bottom: 0; }
+.cards-nav { display: flex; gap: 2px; margin-right: -6px; }
+.cards-nav[hidden] { display: none; }
+.cards-step {
+  width: 26px; height: 26px;
+  display: grid; place-items: center;
+  border: none; border-radius: 6px;
+  background: transparent;
+  color: var(--text-strong);
+  cursor: pointer;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+.cards-step svg { width: 14px; height: 14px; display: block; }
+.cards-step:hover:not(:disabled), .cards-step:focus-visible { background: var(--hover); outline: none; }
+.cards-step:disabled { opacity: 0.28; cursor: default; }
+.cards { scroll-behavior: smooth; scroll-snap-type: x proximity; }
+.cards .card { scroll-snap-align: start; scroll-margin-inline-start: max(24px, calc(50vw - 270px)); }
+@media (prefers-reduced-motion: reduce) { .cards { scroll-behavior: auto; } }
+/* Around iPad portrait, three cards ended flush with the screen edge and the
+   row read as complete. A slightly narrower card lets the fourth show. */
+@media (min-width: 740px) and (max-width: 860px) {
+  .cards .card { width: 190px; }
+}
+
+/* ======================================================================
+   Cards with product
+   Each card is its case study's cover in miniature: the mark, the name and
+   one line at the top, and the product rising off the bottom edge, so the
+   card and the cover it grows into are the same object. The scrim moves to
+   the top with the text; the shot sits above the grain.
+   ====================================================================== */
+.card { justify-content: flex-start; }
+.card-body { margin-top: 12px; }
+.card::before {
+  background: linear-gradient(to bottom,
+    rgba(0, 0, 0, calc(var(--vg, 0.34) * 0.9)) 0%,
+    rgba(0, 0, 0, calc(var(--vg, 0.34) * 0.35)) 38%,
+    transparent 62%);
+}
+.card-shot {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 0;
+  width: 82%;
+  height: auto;
+  border-radius: 6px 6px 0 0;
+  background: #fff;
+  box-shadow: 0 12px 30px -10px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.14);
+  transform: translate(-50%, 22%);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.card:hover .card-shot { transform: translate(-50%, 16%); }
+@media (prefers-reduced-motion: reduce) { .card-shot { transition: none; } }
+
+/* Each exploration says what it is, one line under the tile */
+.explore-grid { row-gap: 16px; }
+.explore-item { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.explore-caption {
+  color: var(--text);
+  font-size: var(--font-sm);
+  line-height: 1.4;
+  padding-inline: 2px;
+}
+
+/* ======================================================================
+   Product shots, cropped to the corner
+   The dashboard is shown larger than the frame and anchored at the left,
+   so it runs off the right edge and the bottom: what's left in view is the
+   top-left, where the product's structure reads (nav, title, first row).
+   ====================================================================== */
+.study-hero-framed .hero-shot {
+  align-self: flex-start;
+  width: var(--shot-w, 118%);
+  max-width: none;
+  margin-left: 10%;
+  border-radius: 10px 0 0 0;
+}
+.card-shot {
+  /* every shot starts on the same line under the text, whatever its height */
+  top: 61%;
+  bottom: auto;
+  left: 14%;
+  width: var(--card-shot-w, 118%);
+  border-radius: 6px 0 0 0;
+  transform: none;
+}
+.card:hover .card-shot { transform: translateY(-5px); }
+@media (max-width: 600px) {
+  .study-hero-framed .hero-shot { margin-left: 8%; }
+}
+
+/* How much of each product fits in the corner depends on how dense its
+   screen is, so each one is scaled on its own: the aim is the same
+   on-screen size for type across all five, not the same box */
+.card-luotain   { --shot-w: 112%; --card-shot-w: 118%; }
+.card-lonar     { --shot-w: 118%; --card-shot-w: 118%; }
+.card-yote      { --shot-w: 90%; --card-shot-w: 112%; }
+.card-costgraph { --shot-w: 200%; --card-shot-w: 250%; }
+.card-kernui    { --shot-w: 180%; --card-shot-w: 230%; }
+
+/* ======================================================================
+   Case-study reading size
+   The site's 13.5px works for a homepage of short lines; a 1,000-word case
+   study read on a phone needs more. Labels, pills and captions stay small.
+   ====================================================================== */
+.study-content { font-size: 15px; line-height: 24px; }
+.study-content .study-subhead { font-size: inherit; line-height: inherit; }
+.study-lede { font-size: 15px; line-height: 23px; }
+
+/* Square corners on the work cards */
+.cards .card { border-radius: 0; }
+
+/* Ink cards (YÃ¶te, KernUI) keep an edge on the dark page */
+
+/* card-field.js draws each project's mark as drifting points, under the
+   grain and above the gradient */
+.card-field {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ======================================================================
+   fx.js playground: particle images, Skullet
+   ====================================================================== */
+/* Images wait, unseen, to be formed. Before fx.js has looked at them all
+   of them do, bar the small marks it leaves alone. */
+html.fx:not(.fx-ready) .content img:not(:is(.nav, .cards, .vinyl, .player, .collage, .gallery, .lb, .study-pill, .hero-brand, .cg-hero) img):not(html.vt-in .study-hero img),
+.content img.fx-wait { opacity: 0; }
+.content img.fx-done { transition: opacity 0.34s ease-out; }
+.fx-canvas {
+  position: absolute;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.34s ease-out;
+}
+.fx-canvas.fx-canvas-out { opacity: 0; }
+
+/* Skullet's bones in the site's own greys */
+:root, html[data-theme="light"] {
+  --skullet-base: rgba(0, 0, 0, 0.06);
+  --skullet-highlight: rgba(255, 255, 255, 0.7);
+  --skullet-radius: 4px;
+}
+
+/* ======================================================================
+   CostGraph hero
+   The OG frame from the CostGraph Figma file (7990:520844), rebuilt as
+   markup at its own 1200 x 630 and scaled to whatever width the column
+   gives it, so every value below is the Figma value in Figma pixels.
+   tan(atan2(a, b)) is a / b as a plain number, which is what scale wants.
+   It's the product's own light palette in both themes, like the other
+   product shots on the site.
+   ====================================================================== */
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(/fonts/geist-latin.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Funnel Display';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url(/fonts/funnel-display-latin.woff2) format('woff2');
+}
+
+.study-hero.cg-hero {
+  --cg-w: 1200px;   /* design width shown */
+  --cg-x: 0px;      /* where the crop starts */
+  display: block;
+  padding: 0;
+  aspect-ratio: 1200 / 630;
+  background: #fff;
+  container-type: inline-size;
+  animation: none;
+}
+/* the hairline sits over the stage, so the white frame reads on a white page */
+.cg-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  pointer-events: none;
+}
+.cg-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1200px;
+  height: 630px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  transform: scale(tan(atan2(100cqw, var(--cg-w)))) translateX(calc(var(--cg-x) * -1));
+  font-family: 'Geist', 'Inter', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: #090a0b;
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+.cg-hero .cg-stage img {
+  display: block;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  border-radius: 0;
+  box-shadow: none;
+  object-fit: fill;
+}
+.cg-stage p { margin: 0; }
+
+/* left: the wordmark and the line */
+.cg-logo { position: absolute; left: 80.36px; top: 185.72px; }
+.cg-copy {
+  position: absolute;
+  left: 74px;
+  top: 249px;
+  width: 621px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.cg-title {
+  width: 533px;
+  font-family: 'Funnel Display', 'Inter', sans-serif;
+  font-size: 58px;
+  line-height: 1.2;
+  font-weight: 400;
+  letter-spacing: -0.58px;
+  color: #090a0b;
+}
+.cg-sub {
+  width: 500px;
+  font-size: 24px;
+  line-height: 32px;
+  letter-spacing: 0.24px;
+  color: #4d5561;
+}
+
+/* right: the card on its blue panel, cut off by the frame */
+.cg-panel {
+  position: absolute;
+  left: 660px;
+  top: 0;
+  padding: 50px;
+  background: #2e7cfa;
+}
+.cg-card {
+  width: 490px;
+  height: 900px;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 37px;
+  background: #fff;
+}
+.cg-card-title {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0.28px;
+  color: #252a31;
+}
+.cg-spend {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: -17px;     /* the title's 20px gap, not the card's 37px */
+  padding: 16px 0;
+}
+.cg-eyebrow {
+  font-size: 10px;
+  line-height: 12px;
+  font-weight: 500;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #4d5561;
+}
+.cg-total {
+  font-family: 'Funnel Display', 'Inter', sans-serif;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.24px;
+  font-variant-numeric: tabular-nums;
+}
+.cg-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.12px;
+  color: #9ba3b0;
+}
+.cg-delta { display: flex; align-items: center; gap: 2px; color: #14c874; }
+.cg-arrow { width: 12px; height: 12px; display: grid; place-items: center; }
+
+.cg-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: -37px;     /* it sits straight under the total */
+}
+.cg-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.28px;
+  color: #4d5561;
+}
+.cg-row span { flex: 1; }
+.cg-row b { font-weight: 500; color: #252a31; }
+.cg-row i, .cg-tag i { width: 8px; height: 8px; border-radius: 25px; flex: none; }
+
+/* one colour per category, wherever it shows up */
+[data-k="volume"]     { --k: #47c2ff; }
+[data-k="model"]      { --k: #14c874; }
+[data-k="unassigned"] { --k: #ff6a04; }
+[data-k="bucket"]     { --k: #fd82e1; }
+[data-k="role"]       { --k: #2e7cfa; }
+.cg-row i { background: var(--k); }
+.cg-tag i { background: var(--k); }
+/* The product's own overflow chip: the series that don't fit one line sit
+   behind it, so the row ends at its right edge */
+.cg-more { margin-left: auto; padding: 5px 10px; border-color: transparent; background: #f5f6f8; }
+
+.cg-chart {
+  position: relative;
+  flex: none;
+  height: 208px;
+  overflow: clip;
+}
+.cg-ticks { width: 426px; display: flex; flex-direction: column; gap: 14px; }
+.cg-tick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.12px;
+  color: #9ba3b0;
+}
+.cg-tick span { width: 36px; }
+.cg-tick i { flex: 1; height: 0.75px; background: #f3f4f6; }
+.cg-cols {
+  position: absolute;
+  left: 50px;
+  top: 0;
+  width: 375px;
+  height: 208px;
+  display: flex;
+  gap: 32px;
+  align-items: flex-end;
+}
+.cg-col {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.12px;
+  color: #9ba3b0;
+}
+.cg-col span { white-space: nowrap; }
+.cg-col .cg-ghost { opacity: 0; }
+.cg-stack {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;   /* each day stands on the axis at its own height */
+  gap: 2px;
+}
+.cg-stack i {
+  flex: 1 0 0;
+  min-height: 1px;
+  border-radius: 3px;
+  background: var(--k);
+}
+/* --h is the segment's spend at the Figma scale ($1.5K per 34px); the axis
+   is $3K per 30px so the whole bar fits above the crop. Each segment gives
+   back its share of the gaps, so a bar's top sits on its day's total. */
+.cg-stack i[style] { flex: none; height: calc(var(--h) * 0.4412px - 1.6px); }
+
+.cg-viewing {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.12px;
+  color: #9ba3b0;
+}
+.cg-tag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px 5px 10px;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  border-radius: 11px;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0.28px;
+  color: #4d5561;
+}
+
+/* ---- motion -----------------------------------------------------------
+   The columns rise out of the axis one after another, the way the
+   product's charts draw in, while the totals count up beside them. The
+   class goes on from costgraph-hero.js; without it everything is simply
+   there. */
+.cg-hero.cg-armed .cg-stack { transform: translateY(440px); }
+.cg-hero.cg-play .cg-stack {
+  transform: none;
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--c) * 80ms);
+}
+.cg-hero.cg-armed .cg-delta { opacity: 0; transform: translateY(3px); }
+.cg-hero.cg-play .cg-delta {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.4s ease-out 0.9s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1) 0.9s;
+}
+
+/* Hovering a category greys out the rest, as it does in the app */
+.cg-row, .cg-stack i, .cg-tag { transition: opacity 0.15s ease-out; }
+.cg-hero[data-hl="volume"]     :is(.cg-row, .cg-stack i, .cg-tag[data-k]):not([data-k="volume"]),
+.cg-hero[data-hl="model"]      :is(.cg-row, .cg-stack i, .cg-tag[data-k]):not([data-k="model"]),
+.cg-hero[data-hl="unassigned"] :is(.cg-row, .cg-stack i, .cg-tag[data-k]):not([data-k="unassigned"]),
+.cg-hero[data-hl="bucket"]     :is(.cg-row, .cg-stack i, .cg-tag[data-k]):not([data-k="bucket"]),
+.cg-hero[data-hl="role"]       :is(.cg-row, .cg-stack i, .cg-tag[data-k]):not([data-k="role"]) { opacity: 0.2; }
+@media (hover: hover) {
+  .cg-hero .cg-row, .cg-hero .cg-stack i, .cg-hero .cg-tag { cursor: default; }
+}
+
+/* On a phone the whole frame would put the legend at 4px, so the crop
+   moves onto the card and the column's own title does the naming */
+@media (max-width: 600px) {
+  .study-hero.cg-hero { --cg-w: 600px; --cg-x: 600px; aspect-ratio: 600 / 630; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cg-hero.cg-armed .cg-stack,
+  .cg-hero.cg-armed .cg-delta { transform: none; opacity: 1; transition: none; }
+}
+
+/* ======================================================================
+   CostGraph sandboxes
+   A live stage for one real component: the frame is the component's own
+   page (work/cg-demos), the stage is the platform it stands on, and the
+   bar underneath names it and replays it. Heights are per demo, from the
+   figure's --h and --h-sm, because a menu and a chart need different room.
+   ====================================================================== */
+.cg-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin: 6px 0;
+}
+.cg-demo-stage {
+  position: relative;
+  height: var(--h, 360px);
+  border-radius: 10px;
+  background: var(--hover);
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--rule);
+}
+.cg-demo-stage iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  color-scheme: normal;
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+}
+.cg-demo.is-ready iframe { opacity: 1; }
+
+.cg-demo-bar {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--font-sm);
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+.cg-demo-title { color: var(--text-strong); font-weight: 500; }
+.cg-demo-src {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-size: 11px;
+}
+.cg-demo-replay {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--hover);
+  color: var(--text-strong);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color 0.15s ease-out;
+}
+.cg-demo-replay svg { width: 12px; height: 12px; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (hover: hover) {
+  .cg-demo-replay:hover { background: color-mix(in srgb, var(--hover) 68%, var(--text-muted)); }
+  .cg-demo-replay:hover svg { transform: rotate(-120deg); }
+}
+.cg-demo-replay:active { transform: scale(0.97); }
+
+/* How it's built: two to four notes from the code, under the stage */
+.cg-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 2px 0 6px;
+  padding: 0 0 0 14px;
+  border-left: 1px solid var(--rule);
+  list-style: none;
+  font-size: var(--font-sm);
+  line-height: 1.5;
+  color: var(--text);
+}
+.cg-notes code { font-size: 11px; }
+
+/* The span a release covers, beside its heading in the column */
+.cg-when { color: var(--text-muted); font-size: var(--font-sm); margin-top: -6px; }
+
+@media (max-width: 600px) {
+  .cg-demo-stage { height: var(--h-sm, var(--h, 360px)); }
+  .cg-demo-src { display: none; }
+}
+
+/* ---- the real app, at desktop size ------------------------------------
+   App demos break out of the text column (they need the room), centred on
+   it and stopping short of the pinned section rail. The app inside is
+   always 1440 x 900, the size it was designed at, and only scaled: a
+   reflowed dashboard isn't the dashboard. */
+.cg-demo-wide {
+  --wide: min(960px, calc(100vw - 48px));
+  width: var(--wide);
+  margin-left: calc((100% - var(--wide)) / 2);
+}
+@media (min-width: 1080px) {
+  .cg-demo-wide { --wide: min(960px, calc(100vw - 536px)); }
+}
+.cg-demo[data-app], .cg-demo[data-site] {
+  --app-h: 900;
+  container-type: inline-size;
+}
+.cg-demo[data-app] .cg-demo-stage, .cg-demo[data-site] .cg-demo-stage {
+  height: calc(var(--ch, var(--app-h)) / var(--cw, var(--dw, 1440)) * 100cqw);
+  background: var(--page);
+  transition: height 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+}
+.cg-demo-stage iframe.cg-app-frame {
+  inset: auto;
+  top: 0;
+  left: 0;
+  width: 1440px;
+  height: 900px;
+  transform-origin: 0 0;
+  transform: scale(tan(atan2(100cqw, calc(var(--cw, var(--dw, 1440)) * 1px)))) translate(calc(var(--cx, 0) * -1px), calc(var(--cy, 0) * -1px));
+}
+
+/* 1x / quarter speed, beside Replay */
+.cg-demo-speed {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--hover);
+}
+.cg-demo-speed button {
+  padding: 1px 7px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: color 0.15s ease-out, background-color 0.15s ease-out;
+}
+.cg-demo-speed button[aria-pressed="true"] {
+  background: var(--page);
+  color: var(--text-strong);
+  box-shadow: 0 0 0 1px var(--rule);
+}
+.cg-demo-replay { margin-left: 0; }
+.cg-demo-bar .cg-demo-title { margin-right: auto; }
+/* The edge sits over the frame, so a white app still reads as a screen on
+   a white page */
+.cg-demo-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--rule);
+  pointer-events: none;
+}
+.cg-demo[data-app] .cg-demo-stage, .cg-demo[data-site] .cg-demo-stage { border-radius: 12px; }
+/* Component demos shown at a fixed design size (the website's 1440 wide
+   bands): the stage keeps the design's proportions */
+.cg-demo-fixed { container-type: inline-size; }
+.cg-demo-fixed .cg-demo-stage { height: calc(var(--app-h) / 1440 * 100cqw); }
+
+/* The CostGraph study reads without the rule beside its section titles */
+.content:has(.cg-hero) .study-label::after { content: none; }
+
+/* ---- the CostGraph study's rhythm ---------------------------------------
+   Distances in tiers, so the page groups itself. Tight inside a pair (a
+   heading and its text, a stage and its caption): 6 and 12. A step between
+   the parts of one feature (text, stage, notes): 20 and 16. A clear break
+   before the next feature: 48. Sections further apart again: 72. */
+.study-content:has(.cg-demo) > .study-subhead { margin-top: 38px; }
+.study-content:has(.cg-demo) > .study-subhead + p { margin-top: -4px; }
+.study-content .cg-demo { margin-top: 10px; margin-bottom: 0; gap: 12px; }
+.study-content .cg-notes {
+  gap: 8px;
+  margin: 6px 0 0;
+  padding-left: 14px;
+}
+.content:has(.cg-hero) > .study-section + .study-section { margin-top: 36px; }
+
+/* Speed and Replay are one row of controls: the same 24px height, centred
+   on each other rather than on their text's baseline (the replay icon has
+   none, which dropped the button below the toggle), same outer radius */
+.cg-demo-bar { align-items: center; }
+.cg-demo-speed { box-sizing: border-box; height: 24px; }
+.cg-demo-speed button { display: inline-flex; align-items: center; padding: 0 7px; }
+.cg-demo-replay { box-sizing: border-box; height: 24px; padding: 0 9px 0 7px; border-radius: 7px; }
+
+/* The CostGraph containers keep a very light edge, about half the weight of
+   the page's own rules. It's drawn over the frame, so a white app still has
+   a boundary on a white page. */
+html[data-theme="light"] { --cg-edge: rgba(0, 0, 0, 0.04); }
+.cg-hero::after, .cg-demo-stage::after { content: ''; box-shadow: inset 0 0 0 1px var(--cg-edge, rgba(0, 0, 0, 0.04)); }
+.cg-demo-stage { box-shadow: none; }
+
+/* The rhythm does most of the grouping; the edge is only a light hint. A
+   demo stands apart from the prose (28px above it), its caption sits 14px
+   under the stage, closer than the notes under it, and features and
+   sections get plenty of room: 64px between features, 80px between
+   sections. */
+.study-content .cg-demo { margin-top: 18px; gap: 14px; }
+.study-content:has(.cg-demo) > .study-subhead { margin-top: 54px; }
+.content:has(.cg-hero) > .study-section + .study-section { margin-top: 44px; }
+
+/* A demo fades in once it has drawn (costgraph-demos.js waits for that),
+   and out quicker on Replay before it starts again */
+.cg-demo-stage iframe { transition: opacity 0.18s cubic-bezier(0.4, 0, 1, 1); }
+.cg-demo.is-ready .cg-demo-stage iframe { transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .cg-demo-stage iframe, .cg-demo.is-ready .cg-demo-stage iframe { transition: none; }
+}
+
+
+/* The rail with its parts (data-parts): each section's sub-headings sit
+   indented under it, sections a little apart so each reads as a group. The
+   section you're in and the part you're reading are both marked. A part
+   jumped to lands level with the top of the rail. */
+.rail-toc a.rail-section { margin-top: 8px; }
+.rail-toc a.rail-part { padding-left: 12px; }
+.study-subhead { scroll-margin-top: 88px; }

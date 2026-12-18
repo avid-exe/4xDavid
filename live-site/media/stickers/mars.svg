@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
+<defs>
+<radialGradient id="soil" cx=".32" cy=".23" r=".78"><stop stop-color="#ffc090"/><stop offset=".48" stop-color="#d96842"/><stop offset=".83" stop-color="#973429"/><stop offset="1" stop-color="#45171a"/></radialGradient>
+<clipPath id="disc"><circle cx="110" cy="110" r="109"/></clipPath>
+<filter id="dust"><feTurbulence type="fractalNoise" baseFrequency=".043 .072" numOctaves="5" seed="8" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="46" xChannelSelector="R" yChannelSelector="G"/></filter>
+<filter id="rock"><feTurbulence type="fractalNoise" baseFrequency=".28" numOctaves="4"/><feColorMatrix type="saturate" values="0"/></filter></defs>
+<g clip-path="url(#disc)"><circle cx="110" cy="110" r="109" fill="url(#soil)"/>
+<g filter="url(#dust)" fill="#541e19" opacity=".56"><path d="M-5 60Q53 26 90 72L65 80 37 63 14 85ZM30 121L97 111 167 83 127 119 183 137 105 147 63 132ZM156 22L194 58 187 100 165 72ZM0 147L64 175 139 178 177 207 79 224Z"/><path d="M21 91L104 106 143 100 101 112Z"/></g>
+<path d="M67 10Q115 -9 154 11L118 18 93 14Z" fill="#ffedda" filter="url(#dust)"/>
+<rect width="220" height="220" filter="url(#rock)" opacity=".33"/></g></svg>

@@ -1,0 +1,36 @@
+# David’s portfolio
+
+Run these commands from the folder containing this README. The active site uses Node.js and npm with no third-party build dependencies.
+
+- `npm run dev` serves the site at http://127.0.0.1:4173.
+- `npm run check` checks page links, images, fonts, script imports and the design list.
+- `npm run build` recreates `dist/` for static hosting. Publish only that folder. The host must resolve extensionless URLs such as `/work/atlas` to their HTML files.
+
+## Where to edit
+
+| Location | Contents |
+| --- | --- |
+| `live-site/index.html` | Intro, project cards, background and contact |
+| `live-site/about.html` | Personal interests, sticker collage and selected artwork |
+| `live-site/resume.html` | Resume source. Run `python scripts/render-resume.py` on Windows with ReportLab and Arial after editing to refresh `live-site/resume.pdf`. |
+| `live-site/work/` | One HTML file per project and the old Volt redirect |
+| `live-site/css/` | Base styles in styles.css and portfolio overrides in personal.css |
+| `live-site/js/` | Theme initialization, page interactions and animated project cards |
+| `live-site/media/design/dd-tech/` | DD-TECH designs. Drop PNG, JPEG or WebP files here and refresh. Rebuild before publishing. |
+| `live-site/media/design/freestyle/` | Personal designs for the Design page and homepage reel. |
+| `live-site/media/design/photography/` | Photos for the Design page only. |
+| `live-site/design.html` | Gallery sections and navigation. Add PNG, JPEG or WebP files to the three folders above, refresh locally and rebuild before publishing. |
+| `live-site/media/stickers/` | Sticker artwork. Register new stickers and their placement slots in js/app.js. |
+| `live-site/media/` | Project screenshots and other artwork |
+| `live-site/icons/`, `fonts/`, `vendor/` | Project logos, local fonts and browser libraries |
+| `scripts/` | Local server, build, design discovery and checks |
+
+Keep original designs in the source folder. Anything in `dist/` is replaced on build.
+
+The About me navigation sound uses [Nikovax’s Audio, Popular Sound Effects for Audio Edits](https://youtu.be/jMhJdcNA-1g?t=19), effect #6, Alien Digital Glitch (18.91–21.94 s).
+
+## Spotify
+
+Run npm run dev and open http://127.0.0.1:4173/spotify/setup. Register the exact callback http://127.0.0.1:4173/spotify/callback on your Spotify Web API app. Only the public Client ID goes into the form. Spotify asks for current and recent listening permissions. The local server saves .spotify.local.json outside live-site and dist. Keep this file private. To disconnect, revoke access in Spotify, remove this local file and restart the server.
+
+Static hosting alone cannot run the player API. On Vercel use this repository as the project root, build with npm run build and serve dist with api/now-playing.js. Set SPOTIFY_CLIENT_ID and SPOTIFY_REFRESH_TOKEN privately in the hosting environment using the client_id and refresh_token from your local setup. Repeat authorization when Spotify access expires and update the hosted values. Never commit credentials.

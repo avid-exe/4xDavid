@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100">
+<defs><linearGradient id="vinyl" x2="1" y2="1"><stop stop-color="#171421"/><stop offset=".28" stop-color="#565568"/><stop offset=".45" stop-color="#0b0a10"/><stop offset=".7" stop-color="#222131"/><stop offset=".85" stop-color="#53556a"/><stop offset="1" stop-color="#090911"/></linearGradient></defs>
+<circle cx="50" cy="50" r="49" fill="url(#vinyl)"/>
+<g fill="none" stroke="#eee" stroke-opacity=".2"><circle cx="50" cy="50" r="44"/><circle cx="50" cy="50" r="39"/><circle cx="50" cy="50" r="34"/><circle cx="50" cy="50" r="29"/></g>
+<circle cx="50" cy="50" r="25" fill="#ff4657"/>
+<path fill="#fff" d="M42 39l20-5v20a6 5 0 1 1-4-5V42l-12 3v13a6 5 0 1 1-4-5Z"/>
+<path d="M12 37Q17 22 32 15M88 63Q83 78 68 85" stroke="white" stroke-opacity=".72" stroke-width="3" stroke-linecap="round" fill="none"/>
+</svg>

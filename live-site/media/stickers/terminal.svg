@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="230" height="138" viewBox="0 0 230 138"><rect width="230" height="138" rx="12" fill="#161923"/><path d="M0 29H230" stroke="#373c48"/>
+<circle cx="15" cy="15" r="5" fill="#ff625c"/><circle cx="31" cy="15" r="5" fill="#ffc044"/><circle cx="47" cy="15" r="5" fill="#27cb50"/>
+<g font-family="monospace" font-size="16" fill="#f2f5f9"><text x="14" y="57"><tspan fill="#69e498">$ </tspan>whoami</text><text x="14" y="85">david@ilesa</text><text x="14" y="114" fill="#69e498">$ ▋</text></g></svg>
