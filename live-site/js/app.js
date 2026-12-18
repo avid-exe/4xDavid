@@ -897,7 +897,7 @@
   }
   var viewer = document.createElement('dialog');
   viewer.className = 'design-viewer';
-  viewer.innerHTML = '<button type="button" aria-label="Close image">Ã—</button><img alt="">';
+  viewer.innerHTML = '<button type="button" aria-label="Close image"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img alt="">';
   document.body.appendChild(viewer);
   var full = viewer.querySelector('img');
   viewer.addEventListener('click', function (e) {
