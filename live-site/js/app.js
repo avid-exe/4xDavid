@@ -104,7 +104,7 @@
   // Sound is for the things that behave like objects: the cards, which lift
   // under the pointer, and the highlighted links in the prose, whose
   // underline fills in as you reach them. Pills, crumbs, nav links and the
-  // writing and playground rows stay silent â€” a tick on every word the
+  // writing and playground rows stay silent — a tick on every word the
   // pointer crosses stops meaning anything.
   if (window.matchMedia('(hover: hover)').matches) {
     var lastHover = null;
@@ -303,7 +303,7 @@
     var sections = $$('.study-section').filter(function (s) { return $('.study-label', s); });
     if (!sections.length) return;
     var slug = function (t) {
-      return t.toLowerCase().replace(/[â€™']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      return t.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     };
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var link = function (target, name, cls) {
@@ -961,7 +961,7 @@
       if (!response.ok) throw new Error('Gallery unavailable');
       paths = await response.json();
     } catch (err) {
-      grids.forEach(function (grid) { grid.textContent = 'Couldnâ€™t load the gallery. Please refresh.'; });
+      grids.forEach(function (grid) { grid.textContent = 'Couldn’t load the gallery. Please refresh.'; });
       return;
     }
     var galleryZ = 2;
@@ -1085,7 +1085,7 @@
       var folder = 'media/design/' + grid.dataset.category + '/';
       var files = paths.filter(function (file) { return file.startsWith(folder); });
       if (!files.length) {
-        grid.textContent = grid.dataset.category === 'photography' ? 'Iâ€™m putting together a few of my photos.' : 'More work coming soon.';
+        grid.textContent = grid.dataset.category === 'photography' ? 'I’m putting together a few of my photos.' : 'More work coming soon.';
         return;
       }
       files.forEach(function (file, index) {
@@ -1147,7 +1147,7 @@
       ['media/stickers/ninja-faith.png',500,323,385,75,212,6],
       ['media/stickers/redline.svg',340,146,455,36,216,-12],
       ['media/stickers/finish.svg',156,144,610,45,96,9],
-      // Sprite masks use the uploaded sheet's 675 Ã— 1200 coordinate space.
+      // Sprite masks use the uploaded sheet's 675 × 1200 coordinate space.
       ['ninja',318,318,230,178,94,13,332,43,'M649 202A158 158 0 1 1 333 202A158 158 0 1 1 649 202Z'],
       ['ninja',168,428,495,172,56,52,9,433,'M82 433H107C139 444 136 490 104 498L109 513H115V657H106V669Q151 679 176 730Q144 716 120 716L92 860 69 715Q38 713 10 731Q36 680 81 669V655H72V515L83 512 84 498C53 489 53 446 82 433ZM114 464A20 20 0 1 1 74 464A20 20 0 1 1 114 464Z'],
       ['ninja',278,370,160,64,86,-10,11,38,'M19 214C-13 114 68 39 150 39C239 39 308 119 281 214Q150 112 19 214ZM27 234Q150 118 273 234Q238 295 174 306V406H127V306Q62 294 27 234Z'],

@@ -25,7 +25,7 @@ html[data-theme="light"] {
   --page:        #ffffff;
   --text-strong: #0e0e0e;
   --text:        #545454;
-  --text-muted:  #767676;  /* 4.54:1 on white â€” AA at 14px */
+  --text-muted:  #767676;  /* 4.54:1 on white — AA at 14px */
   --hover:       #f6f6f6;
   --rule:        rgba(0, 0, 0, 0.07);
 
@@ -46,7 +46,7 @@ html[data-theme="light"] { color-scheme: light; }
 
 /* ---- base -------------------------------------------------------------- */
 /* The reset sits in a layer so it loses to any library that ships its CSS
-   layered (YÃ¶te does). Unlayered, it beat their padding and flattened the
+   layered (Yöte does). Unlayered, it beat their padding and flattened the
    fields; everything else on the site is unlayered and wins as before. */
 @layer reset, yote;
 @layer reset {
@@ -287,7 +287,7 @@ html.no-enter .intro.appear:first-of-type { animation: none; opacity: 1; transfo
 }
 
 /* ======================================================================
-   Nav â€” avatar, signature, links
+   Nav — avatar, signature, links
    ====================================================================== */
 .nav {
   display: flex;
@@ -369,7 +369,7 @@ button.avatar-wrap:focus-visible {
   outline: none;
 }
 a.avatar-wrap:focus-visible { outline: 2px solid var(--text-strong); outline-offset: 2px; }
-/* Gap between ring and photo â€” picks up the page colour in either theme */
+/* Gap between ring and photo — picks up the page colour in either theme */
 .avatar-wrap::after {
   content: '';
   position: absolute;
@@ -508,7 +508,7 @@ button.avatar-wrap:focus-visible::after { opacity: 1; }
 .player-track strong { font-weight: 500; color: var(--text-strong); }
 
 /* ======================================================================
-   Lightbox â€” constrained, not full-bleed
+   Lightbox — constrained, not full-bleed
    ====================================================================== */
 .lightbox {
   position: fixed;
@@ -601,7 +601,7 @@ button.avatar-wrap:focus-visible::after { opacity: 1; }
 }
 
 /* ======================================================================
-   About â€” breadcrumb, collage, strips
+   About — breadcrumb, collage, strips
    ====================================================================== */
 .crumb { display: flex; align-items: center; gap: 8px; color: var(--text-muted); }
 .crumb a { color: var(--text-muted); text-decoration: none; transition: color 0.15s ease; }
@@ -709,7 +709,7 @@ a.album:hover img { transform: translateY(-4px); }
 
 
 /* ======================================================================
-   Greeting â€” rotates through languages, click to advance
+   Greeting — rotates through languages, click to advance
    ====================================================================== */
 .greeting {
   display: inline-block;
@@ -734,7 +734,7 @@ button.greeting:hover, button.greeting:focus-visible { color: var(--text-strong)
 .greeting-text.is-out { opacity: 0; transform: translateY(-3px); }
 
 /* ======================================================================
-   Chrome cluster â€” audio + theme
+   Chrome cluster — audio + theme
    ====================================================================== */
 .chrome {
   position: fixed;
@@ -786,7 +786,7 @@ button.greeting:hover, button.greeting:focus-visible { color: var(--text-strong)
 
 
 /* ======================================================================
-   Project rows â€” the icon is the hover indicator
+   Project rows — the icon is the hover indicator
    ====================================================================== */
 /* Names start flush with the section labels; the mark hangs outside the
    column in the left margin, so nothing indents and nothing shifts */
@@ -815,7 +815,7 @@ button.greeting:hover, button.greeting:focus-visible { color: var(--text-strong)
 .is-project:focus-visible .row-mark { opacity: 1; transform: none; }
 
 /* ======================================================================
-   Gallery strip â€” avatar opens it inline, pushing the page down
+   Gallery strip — avatar opens it inline, pushing the page down
    ====================================================================== */
 .gallery {
   width: 100%;
@@ -1376,7 +1376,7 @@ a.study-pill:hover { background: color-mix(in srgb, var(--hover) 68%, var(--text
 }
 .study > .study-title .study-pills { order: 1; display: block; margin-top: 2px; }
 .study > .study-title .study-lede { order: 2; margin-top: 20px; }
-/* The pills become one grey line, link Â· role Â· years, that wraps like a
+/* The pills become one grey line, link · role · years, that wraps like a
    sentence. The dot is held to the item before it (no-break spaces) and
    the line may only break after it, so a wrapped line never starts on one. */
 .study > .study-title .study-pill {
@@ -1389,10 +1389,10 @@ a.study-pill:hover { background: color-mix(in srgb, var(--hover) 68%, var(--text
   line-height: var(--lh);
   white-space: normal;
 }
-.study > .study-title .study-pill:not(:last-child)::after { content: '\00a0\00a0Â·\00a0 '; }
+.study > .study-title .study-pill:not(:last-child)::after { content: '\00a0\00a0·\00a0 '; }
 /* a link carries its arrow, then the dot */
-.study > .study-title a.study-pill::after { content: '\00a0â†—\FE0E'; }
-.study > .study-title a.study-pill:not(:last-child)::after { content: '\00a0â†—\FE0E\00a0\00a0Â·\00a0 '; }
+.study > .study-title a.study-pill::after { content: '\00a0↗\FE0E'; }
+.study > .study-title a.study-pill:not(:last-child)::after { content: '\00a0↗\FE0E\00a0\00a0·\00a0 '; }
 .study > .study-title .study-pill-mark { display: none; }
 .study > .study-title a.study-pill { transition: color 0.15s ease; }
 .study > .study-title a.study-pill:hover { background: none; color: var(--text-strong); }
@@ -1453,7 +1453,7 @@ a.study-pill:hover { background: color-mix(in srgb, var(--hover) 68%, var(--text
   align-items: center;
   justify-content: center;
   padding: 0 46px;
-  /* 6.06:1 against white â€” AA with room to spare at this size */
+  /* 6.06:1 against white — AA with room to spare at this size */
   background: #1257e0;
   color: #fff;
   font-size: var(--font-sm);
@@ -1585,12 +1585,12 @@ body { position: relative; }
 }
 
 /* ======================================================================
-   YÃ¶te study
-   The live fields sit on the same grey stage the screenshots use. YÃ¶te's
+   Yöte study
+   The live fields sit on the same grey stage the screenshots use. Yöte's
    own surface and text tokens are pointed at the site's, at the stage, so
    the fields read as part of the page in both themes; the purple accent is
    the product's and stays. The focus rings are composed from bg-default, so
-   they are restated here or they'd keep YÃ¶te's baked-in ring.
+   they are restated here or they'd keep Yöte's baked-in ring.
    ====================================================================== */
 .study-content code {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
@@ -1627,7 +1627,7 @@ body { position: relative; }
   --yote-focus-error: 0 0 0 2px var(--yote-bg-default), 0 0 0 4px var(--yote-error-faint);
   font-size: 14px;
 }
-/* iOS zooms the page into any field under 16px when it takes focus. YÃ¶te
+/* iOS zooms the page into any field under 16px when it takes focus. Yöte
    already lifts the password and phone fields on touch; these are the text
    fields it misses. A stopgap until it ships in yote-ui and is re-copied.
    The country search lives in a popover portalled to body, outside the
@@ -2115,7 +2115,7 @@ html.vt-in .nav.appear { animation: none; opacity: 1; }
 /* Square corners on the work cards */
 .cards .card { border-radius: 0; }
 
-/* Ink cards (YÃ¶te, KernUI) keep an edge on the dark page */
+/* Ink cards (Yöte, KernUI) keep an edge on the dark page */
 
 /* card-field.js draws each project's mark as drifting points, under the
    grain and above the gradient */

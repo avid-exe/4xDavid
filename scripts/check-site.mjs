@@ -3,6 +3,15 @@ import path from 'node:path';
 import { designs } from './designs.mjs';
 
 const root = path.resolve('live-site');
+// Reject invalid UTF-8 and common double-encoded punctuation before publishing.
+const decoder = new TextDecoder('utf-8', {fatal:true});
+const broken = /[\u0080-\u009f\ufffd]|\u00c3[\u0080-\u00bf\u2014]|\u00c2[\u00a0-\u00bf]|\u00e2[\u20ac\u2020\u0153\u02c6\u20a6]|\u00f0\u0178|\u00ef\u00bb\u00bf/;
+for (const file of await readdir(root, {recursive:true})) {
+  if (!/\.(html|css|js|json|svg)$/i.test(file)) continue;
+  const content = decoder.decode(await readFile(path.join(root,file)));
+  const offset = content.search(broken);
+  if (offset !== -1) throw new Error('Broken text encoding in ' + file + ' on line ' + content.slice(0,offset).split('\n').length);
+}
 const pages = ['index.html', 'about.html', 'resume.html', 'design.html', ...(await readdir('live-site/work'))
   .filter(name => name.endsWith('.html')).map(name => 'work/' + name)];
 const files = new Set();
