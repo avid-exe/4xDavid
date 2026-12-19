@@ -196,6 +196,11 @@
     timeZone: TZ, hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true
   });
   var hourFmt = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', hour12: false });
+  var dateFmt = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' });
+  var hijriFmt = null;
+  try {
+    hijriFmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { timeZone: TZ, month: 'numeric', day: 'numeric' });
+  } catch (e) {}
 
   // Tiv evening/night greetings are still missing; English + German only there.
   var GREETINGS = {
@@ -204,6 +209,60 @@
     evening:   [['en', 'good evening'],                           ['de', 'Guten Abend']],
     night:     [['en', 'good night'],                             ['de', 'Gute Nacht']]
   };
+
+  var FIXED_HOLIDAYS = {
+    '01-01': { en: 'Happy New Year',        de: 'frohes neues Jahr' },
+    '05-01': { en: "Happy Workers' Day",    de: 'schönen Tag der Arbeit' },
+    '06-12': { en: 'Happy Democracy Day',   de: 'alles Gute zum Tag der Demokratie' },
+    '10-01': { en: 'Happy Independence Day', de: 'alles Gute zum Unabhängigkeitstag' },
+    '12-24': { en: 'Happy Christmas Eve',   de: 'frohen Heiligabend' },
+    '12-25': { en: 'Merry Christmas',       de: 'frohe Weihnachten' },
+    '12-26': { en: 'Happy Boxing Day',      de: 'schönen zweiten Weihnachtstag' },
+    '12-31': { en: "Happy New Year's Eve",  de: 'guten Rutsch ins neue Jahr' }
+  };
+
+  var HIJRI_HOLIDAYS = {
+    '10-1':  { en: 'Eid Mubarak',           de: 'Eid Mubarak' },
+    '12-10': { en: 'Eid Mubarak',           de: 'Eid Mubarak' },
+    '3-12':  { en: 'Eid-el-Mawlid Mubarak', de: 'Eid-el-Mawlid Mubarak' }
+  };
+
+  var SPECIAL_DATES = {
+    '2027-02-19': { en: 'Mars is at opposition tonight', de: 'Mars steht heute Nacht in Opposition' }
+  };
+
+  function easterYmd(y, offsetDays) {
+    var a = y % 19, b = Math.floor(y / 100), c = y % 100;
+    var d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
+    var g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30;
+    var i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7;
+    var m = Math.floor((a + 11 * h + 22 * l) / 451);
+    var mo = Math.floor((h + l - 7 * m + 114) / 31);
+    var dy = ((h + l - 7 * m + 114) % 31) + 1;
+    return new Date(Date.UTC(y, mo - 1, dy + offsetDays)).toISOString().slice(0, 10);
+  }
+
+  function getHoliday(now) {
+    var ymd = dateFmt.format(now);
+    var md = ymd.slice(5);
+    if (FIXED_HOLIDAYS[md]) return { id: ymd, wish: FIXED_HOLIDAYS[md] };
+    var yr = parseInt(ymd.slice(0, 4), 10);
+    if (ymd === easterYmd(yr, -2)) return { id: ymd, wish: { en: 'Blessed Good Friday', de: 'ruhigen Karfreitag' } };
+    if (ymd === easterYmd(yr, 0))  return { id: ymd, wish: { en: 'Happy Easter', de: 'frohe Ostern' } };
+    if (ymd === easterYmd(yr, 1))  return { id: ymd, wish: { en: 'Happy Easter Monday', de: 'frohen Ostermontag' } };
+    if (hijriFmt) {
+      var parts = hijriFmt.formatToParts(now);
+      var hm, hd;
+      for (var p = 0; p < parts.length; p++) {
+        if (parts[p].type === 'month') hm = parts[p].value;
+        else if (parts[p].type === 'day') hd = parts[p].value;
+      }
+      var hk = hm + '-' + hd;
+      if (HIJRI_HOLIDAYS[hk]) return { id: ymd, wish: HIJRI_HOLIDAYS[hk] };
+    }
+    if (SPECIAL_DATES[ymd]) return { id: ymd, wish: SPECIAL_DATES[ymd] };
+    return null;
+  }
 
   function bucket(h) {
     if (h >= 5  && h < 12) return 'morning';
@@ -216,13 +275,16 @@
   var greetText = $('#greetingText');
   var greetIdx  = 0;
   var greetKey  = null;
+  var holidayId = null;
+  var holidayWish = null;
 
   function paintGreeting(animate) {
     if (!greetText) return;
     var set = GREETINGS[greetKey];
     var pair = set[greetIdx % set.length];
+    var text = holidayWish ? pair[1] + ', ' + (holidayWish[pair[0]] || holidayWish.en) : pair[1];
     var write = function () {
-      greetText.textContent = pair[1];
+      greetText.textContent = text;
       greetText.setAttribute('lang', pair[0]);
     };
     if (!animate) { write(); return; }
@@ -248,8 +310,12 @@
     }
     if (greetText) {
       var key = bucket(parseInt(hourFmt.format(now), 10) % 24);
-      if (key !== greetKey) {     // crossed into a new part of the day
+      var holiday = getHoliday(now);
+      var nextHolidayId = holiday ? holiday.id : null;
+      if (key !== greetKey || nextHolidayId !== holidayId) {     // crossed into a new part of the day or holiday
         greetKey = key;
+        holidayId = nextHolidayId;
+        holidayWish = holiday ? holiday.wish : null;
         greetIdx = 0;
         paintGreeting(false);
       }
