@@ -8,7 +8,7 @@
     "dev": "node scripts/serve-live.mjs",
     "start": "node scripts/serve-live.mjs",
     "build": "node scripts/build-live.mjs",
-    "preview": "node scripts/serve-live.mjs",
+    "preview": "node scripts/preview.mjs",
     "check": "node scripts/check-site.mjs"
   },
   "dependencies": {
