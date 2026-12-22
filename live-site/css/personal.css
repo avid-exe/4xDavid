@@ -288,3 +288,11 @@ footer { flex-wrap:wrap; }
 @media print { .music-volume { display:none; } }
 .slide-count { position:fixed; bottom:max(18px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); padding:4px 12px; background:#111b; color:#fff; border-radius:18px; font-size:12px; font-variant-numeric:tabular-nums; pointer-events:none; }
 .slide-count:empty,.actual-size .slide-count { display:none; }
+.jump-hint,.jump-menu button { font:inherit; color:inherit; padding:0; border:none; background:none; cursor:pointer; }
+.jump-hint:hover { color:var(--text-strong); }
+.jump-menu { margin:auto; width:min(320px,88vw); background:var(--page); color:var(--text-strong); padding:16px; border:1px solid var(--rule); border-radius:16px; font:inherit; }
+.jump-menu::backdrop { background:#1117; }
+.jump-menu a,.jump-menu form { display:flex; align-items:center; justify-content:space-between; padding:9px; border-radius:6px; text-decoration:none; color:inherit; }
+.jump-menu a:hover,.jump-menu a:focus-visible { background:var(--hover); }
+.jump-menu form { font-size:12px; color:var(--text-muted); }
+.jump-menu kbd { color:var(--text-muted); border:1px solid var(--rule); padding:2px 6px; border-radius:4px; font:12px monospace; }

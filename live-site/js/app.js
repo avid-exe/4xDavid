@@ -2025,3 +2025,4 @@
     }
   })();
 })();
+import('/js/shortcuts.js').catch(() => {});
