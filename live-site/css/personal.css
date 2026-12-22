@@ -277,3 +277,4 @@ html[data-theme="dark"] :is(.glow-yellow,.glow-green) :is(canvas,.collage-img) {
 .player-tag .player-track[hidden], .player-tag img[hidden] { display:none; }
 html[data-theme=dark] .vinyl { box-shadow:0 0 0 1px #ffffff35; }
 @media (prefers-reduced-motion:reduce) { .vinyl.spinning { animation:none; } }
+ .movie .bookmark { display:block; margin-top:4px; font-size:11px; color:var(--text-muted); font-variant-numeric:tabular-nums; }
