@@ -1,4 +1,4 @@
-import './check-site.mjs';
+import {publicUrls} from './check-site.mjs';
 import {designs} from './designs.mjs';
 import {cp,mkdir,rm,writeFile} from 'node:fs/promises';
 import path from 'node:path';
@@ -7,5 +7,12 @@ if(path.dirname(output)!==process.cwd()||path.basename(output)!=='dist')throw ne
 await rm(output,{recursive:true,force:true});
 await mkdir('dist',{recursive:true});
 await cp('live-site','dist',{recursive:true});
+const sitemap = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...publicUrls.map(url => '  <url><loc>' + url + '</loc></url>'),
+  '</urlset>', ''
+].join('\n');
+await writeFile(path.join(output,'sitemap.xml'), sitemap);
 await writeFile(path.join(output,'designs.json'),JSON.stringify(await designs(output)));
 console.log('Built David portfolio in dist/');
