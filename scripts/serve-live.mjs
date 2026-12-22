@@ -4,7 +4,7 @@ import http from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import path from 'node:path';
 const root=path.resolve('live-site');
-const types={'.wav':'audio/wav','.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.mp4':'video/mp4','.pdf':'application/pdf'};
+const types={'.mp3':'audio/mpeg','.wav':'audio/wav','.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.mp4':'video/mp4','.pdf':'application/pdf'};
 http.createServer(async(req,res)=>{try{
   const route=new URL(req.url,'http://localhost').pathname;
   if(route==='/api/now-playing'||route.startsWith('/spotify/'))return await spotify(req,res);

@@ -83,6 +83,61 @@
       window.addEventListener('pagehide', function () { aboutSound.pause(); });
     }
   }
+  // Low Orbit has its own gain so the speaker can mute everything without
+  // changing the level of the short interaction sounds.
+  var music, level, loop, loading, suspendTimer, startedAt;
+  function syncMusic() {
+    if (!audioOn || document.hidden) {
+      if (!music) return;
+      level.gain.setTargetAtTime(0, music.currentTime, 0.04);
+      clearTimeout(suspendTimer);
+      suspendTimer = setTimeout(function () {
+        if (!audioOn || document.hidden) music.suspend().catch(function () {});
+      }, 250);
+      return;
+    }
+    if (!window.AudioContext) return;
+    clearTimeout(suspendTimer);
+    if (!music) {
+      music = new AudioContext();
+      level = music.createGain();
+      level.gain.value = 0;
+      level.connect(music.destination);
+    }
+    if (music.state !== 'running') music.resume().catch(function () {});
+    if (loop) level.gain.setTargetAtTime(0.05, music.currentTime, 0.35);
+    if (loading || loop) return;
+    loading = true;
+    fetch('/media/audio/low-orbit.mp3').then(function (response) {
+      if (!response.ok) throw new Error('Music unavailable');
+      return response.arrayBuffer();
+    }).then(function (bytes) {
+      return music.decodeAudioData(bytes);
+    }).then(function (buffer) {
+      var offset = 0;
+      try { offset = Number(sessionStorage.getItem('orbitPosition')) || 0; } catch (e) {}
+      loop = music.createBufferSource();
+      loop.buffer = buffer;
+      loop.loop = true;
+      loop.connect(level);
+      startedAt = music.currentTime - offset;
+      loop.start(0, offset);
+      if (audioOn && !document.hidden) level.gain.setTargetAtTime(0.05, music.currentTime, 0.35);
+    }).catch(function () { loading = false; });
+  }
+  function unlockMusic(event) {
+    if (!audioOn || event.target.closest('.audio-toggle')) return;
+    if (!music || music.state !== 'running' || (!loading && !loop)) syncMusic();
+  }
+  document.addEventListener('click', unlockMusic, true);
+  document.addEventListener('keydown', unlockMusic, true);
+  document.addEventListener('visibilitychange', syncMusic);
+  window.addEventListener('pagehide', function () {
+    if (!loop) return;
+    try {
+      sessionStorage.setItem('orbitPosition', (music.currentTime - startedAt) % loop.buffer.duration);
+    } catch (e) {}
+  });
   var audioBtn = $('.audio-toggle');
   if (audioBtn) {
     var paintAudio = function () {
@@ -91,8 +146,10 @@
       audioBtn.title = audioOn ? 'Disable audio' : 'Enable audio';
     };
     paintAudio();
+    syncMusic();
     audioBtn.addEventListener('click', function () {
       audioOn = !audioOn;
+      syncMusic();
       if (!audioOn) silencePen();
       if (!audioOn && aboutSound) aboutSound.pause();
       try { localStorage.setItem('audio', audioOn ? 'on' : 'off'); } catch (e) {}
@@ -147,7 +204,7 @@
     note.className = 'sound-note';
     note.setAttribute('role', 'status');
     note.innerHTML =
-      '<span>This site has sound effects. ' +
+      '<span>This site has ambient music and sound effects. ' +
       '<button type="button" class="sound-note-off">Turn them on</button>' +
       '<span class="sound-note-where">, or use the speaker up top whenever</span>.</span>' +
       '<button type="button" class="sound-note-x" aria-label="Dismiss">' +
