@@ -4,6 +4,7 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
+    "test": "node --test",
     "dev": "node scripts/serve-live.mjs",
     "start": "node scripts/serve-live.mjs",
     "build": "node scripts/build-live.mjs",
