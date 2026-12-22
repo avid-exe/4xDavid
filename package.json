@@ -9,7 +9,8 @@
     "start": "node scripts/serve-live.mjs",
     "build": "node scripts/build-live.mjs",
     "preview": "node scripts/preview.mjs",
-    "check": "node scripts/check-site.mjs"
+    "check": "node scripts/check-site.mjs",
+    "prebuild": "npm test"
   },
   "dependencies": {
     "sharp": "0.35.6"

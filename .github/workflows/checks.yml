@@ -1,0 +1,33 @@
+name: Portfolio checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Audit the production build
+        run: |
+          node scripts/preview.mjs &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:4174/ -o /dev/null
+          for page in index about design; do
+            route=$page
+            if [ "$page" = index ]; then route=""; fi
+            npx --yes lighthouse@13 "http://127.0.0.1:4174/$route" --chrome-flags="--headless --no-sandbox" --quiet --output=json --output-path="lh-$page.json"
+            node scripts/report-audit.mjs "lh-$page.json" >> "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lighthouse
+          path: lh-*.json
