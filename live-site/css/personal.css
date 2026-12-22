@@ -296,3 +296,10 @@ footer { flex-wrap:wrap; }
 .jump-menu a:hover,.jump-menu a:focus-visible { background:var(--hover); }
 .jump-menu form { font-size:12px; color:var(--text-muted); }
 .jump-menu kbd { color:var(--text-muted); border:1px solid var(--rule); padding:2px 6px; border-radius:4px; font:12px monospace; }
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes page-arrive { from { opacity:0; transform:translateY(5px); } }
+  @keyframes page-leave { to { opacity:0; } }
+  ::view-transition-old(root) { animation:page-leave 130ms ease-out both; }
+  ::view-transition-new(root) { animation:page-arrive 210ms 55ms ease-out both; }
+  .design-viewer[open] img,.jump-menu[open] { animation:page-arrive 160ms ease-out both; }
+}
