@@ -26,8 +26,29 @@ async function verify(ref, from) {
   const info = await stat(path.join(root, name)).catch(() => null);
   if (!info?.isFile() || !info.size) missing.push(from + ' -> ' + name);
 }
+export const publicUrls = [];
+const origin = 'https://www.4xdavid.me';
 for (const page of pages) {
   const html = await readFile(path.join(root, page), 'utf8');
+  if (page !== 'work/volt.html') {
+    const url = origin + '/' + (page === 'index.html' ? '' : page.replace(/\.html$/, ''));
+    if (!html.includes('<link rel="canonical" href="' + url + '">') ||
+        !html.includes('<meta property="og:url" content="' + url + '">')) {
+      throw new Error(page + ' should point to ' + url);
+    }
+    for (const key of ['title', 'description', 'image']) {
+      const og = html.match(new RegExp('<meta property="og:' + key + '" content="([^"]+)">'))?.[1];
+      if (!og || !html.includes('<meta name="twitter:' + key + '" content="' + og + '">')) {
+        throw new Error(page + ' has missing or inconsistent sharing metadata for ' + key);
+      }
+      if (key === 'image') {
+        const image = new URL(og);
+        if (image.origin !== origin) throw new Error(page + ' needs a local preview image');
+        await verify(image.pathname, page);
+      }
+    }
+    publicUrls.push(url);
+  }
   for (const [,ref] of html.matchAll(/(?:src|href|srcset)="([^"]+)"/g)) await verify(ref, page);
 }
 for (const name of await readdir('live-site/css')) {
