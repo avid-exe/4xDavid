@@ -9,6 +9,23 @@ export async function exchange(fields) {
 
 export function createPlayer(credentials, save) {
   let token, expires = 0, next = 0, cached, pending, measuredAt;
+  // Only the public track ID goes to the tempo catalog. Cache misses too.
+  let lookup;
+  async function tempo(id) {
+    if (!/^[a-zA-Z0-9]{22}$/.test(id)) return;
+    if (lookup?.id === id && lookup.until > Date.now()) return lookup.bpm;
+    lookup = {id, until:Date.now() + 60000};
+    try {
+      const res = await fetch('https://api.reccobeats.com/v1/audio-features?ids=' + id,
+        {signal:AbortSignal.timeout(1800)});
+      if (!res.ok) return;
+      const {content} = await res.json();
+      const bpm = content?.find(item => item.href === 'https://open.spotify.com/track/' + id)?.tempo;
+      lookup.until = Date.now() + 3600000;
+      if (Number.isFinite(bpm) && bpm >= 30 && bpm <= 300) lookup.bpm = bpm;
+      return lookup.bpm;
+    } catch { return undefined; }
+  }
   async function read(path) {
     const response = await fetch('https://api.spotify.com/v1/me/player/' + path, {
       headers:{Authorization:'Bearer ' + token}, signal:AbortSignal.timeout(6000)
@@ -36,7 +53,12 @@ export function createPlayer(credentials, save) {
     const playing = current?.is_playing && current.item?.type === 'track';
     const track = playing ? current.item : (await read('recently-played?limit=1'))?.items?.[0]?.track;
     if (!track?.id || track.is_local) return {status:'empty'};
+    const bpm = await tempo(track.id);
+    if (playing && Number.isFinite(current.progress_ms) && Number.isFinite(track.duration_ms)) {
+      next = Math.min(next, measuredAt + Math.max(1000, track.duration_ms - current.progress_ms));
+    }
     return {isPlaying:!!playing, title:track.name, artist:track.artists.map(a=>a.name).join(', '),
+      ...(bpm ? {bpm} : {}),
       ...(playing && Number.isFinite(current.progress_ms) && Number.isFinite(track.duration_ms)
         ? {progressMs:current.progress_ms, durationMs:track.duration_ms} : {}),
       albumArt:track.album?.images?.at(-1)?.url, songUrl:'https://open.spotify.com/track/'+encodeURIComponent(track.id)};
@@ -61,7 +83,10 @@ export function createPlayer(credentials, save) {
 
 const player = createPlayer({client_id:process.env.SPOTIFY_CLIENT_ID,refresh_token:process.env.SPOTIFY_REFRESH_TOKEN});
 export default async function handler(req,res) {
+  const before = Date.now();
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Content-Type','application/json');
-  res.end(JSON.stringify(await player()));
+  const data = await player();
+  res.setHeader('Server-Timing', 'player;dur=' + (Date.now() - before));
+  res.end(JSON.stringify(data));
 }
