@@ -2028,3 +2028,6 @@
 })();
 import('/js/shortcuts.js').catch(() => {});
 if (document.querySelector('.stickers,.collage-canvas')) import('/js/mars.js').catch(() => {});
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.port === '4174')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
