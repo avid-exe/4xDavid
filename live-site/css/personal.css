@@ -325,7 +325,6 @@ footer { flex-wrap:wrap; }
 }
 .record-wave + .record-wave {
   opacity: .65;
-  transform: rotate(155deg);
 }
 /* Diffuse the sleeve behind both contours. The label stays sharp. */
 .record-wave::before, .record.active::before {
@@ -340,6 +339,7 @@ footer { flex-wrap:wrap; }
   opacity: calc(.42 + .45 * var(--energy));
 }
 .record-wave + .record-wave::before {
+  transform: rotate(155deg) scale(1.35);
   background-size: 160%;
   filter: blur(9px) saturate(1.8) brightness(2.9);
 }
