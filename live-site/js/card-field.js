@@ -15,7 +15,8 @@
 // page makes it trail behind and swing back when the motion stops. Its folds
 // are shaded from the grid, and the dots below the seam ride on it like print.
 
-const STEP = 3          // grid pitch, CSS px
+const compact = matchMedia('(max-width: 700px)')
+const STEP = compact.matches ? 4 : 3  // grid pitch, CSS px
 const DOT = 1.4         // square size, CSS px
 const FLOOR = 0.05      // points outside the mark, so the waves read across the card
 const RING_SPEED = 64   // ripple growth, CSS px per second
@@ -392,6 +393,10 @@ let raf = 0
 function frame() {
   raf = 0
   const t = now()
+  if (compact.matches && !reduce.matches && !document.hidden && t - motion.t < 0.031) {
+    raf = requestAnimationFrame(frame)
+    return
+  }
   const dt = Math.min(0.05, motion.t ? t - motion.t : SUB)
   motion.t = t
   row = row || document.querySelector('.cards')
