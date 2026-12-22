@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 10
     environment:
       name: Production
-      url: https://4xdavid.vercel.app
+      url: https://www.4xdavid.me
     steps:
       - name: Wait for Vercel to deploy this commit
         env:
@@ -35,5 +35,5 @@ jobs:
           exit 1
       - name: Check the production website
         run: |
-          curl -fsSL --retry 3 --max-time 25 https://4xdavid.vercel.app/ -o homepage.html
+          curl -fsSL --retry 3 --max-time 25 https://www.4xdavid.me/ -o homepage.html
           grep -q 'Taiwo David' homepage.html

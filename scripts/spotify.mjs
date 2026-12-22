@@ -22,7 +22,8 @@ export async function spotify(req,res){
     res.setHeader('Content-Type','application/json');
     return res.end(JSON.stringify(await player()));
   }
-  res.setHeader('Referrer-Policy','no-referrer');
+  // Chrome sends a null Origin on form posts under no-referrer.
+  res.setHeader('Referrer-Policy',url.pathname==='/spotify/setup' && req.method==='GET' ? 'same-origin' : 'no-referrer');
   res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'");
   res.setHeader('Content-Type','text/html; charset=utf-8');
   if(req.headers.host!==new URL(origin).host) return res.writeHead(403).end();

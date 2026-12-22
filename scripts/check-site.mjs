@@ -37,7 +37,7 @@ for (const name of await readdir('live-site/css')) {
   }
 }
 const app = await readFile('live-site/js/app.js','utf8');
-for (const [,ref] of app.matchAll(/['"]((?:media|icons)\/[^'"]+\.(?:webp|png|jpg|svg))['"]/g)) await verify(ref, 'index.html');
+for (const [,ref] of app.matchAll(/['"](\/?(?:media|icons)\/[^'"]+\.(?:webp|png|jpg|svg|mp3|wav)(?:\?[^'"]*)?)['"]/g)) await verify(ref, 'index.html');
 for (const [,ref] of app.matchAll(/import\(['"]([^'"]+)['"]\)/g)) await verify(ref, 'js/app.js');
 const artwork = await designs(root);
 for (const file of artwork) await verify(file,'index.html');

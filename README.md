@@ -1,5 +1,7 @@
 # David’s portfolio
 
+[www.4xdavid.me](https://www.4xdavid.me/)
+
 Run these commands from the folder containing this README. The active site uses Node.js and npm with no third-party build dependencies.
 
 - `npm run dev` serves the site at http://127.0.0.1:4173.
@@ -12,6 +14,8 @@ Run these commands from the folder containing this README. The active site uses 
 | --- | --- |
 | `live-site/index.html` | Intro, project cards, background and contact |
 | `live-site/about.html` | Personal interests, sticker collage and selected artwork |
+| `live-site/media/about/` | Posters and covers for the About page. Update the matching links in `about.html`. |
+| `live-site/media/audio/` | Sound effects and Low Orbit, the opt-in ambient loop played at 5% gain |
 | `live-site/resume.html` | Resume source. Run `python scripts/render-resume.py` on Windows with ReportLab and Arial after editing to refresh `live-site/resume.pdf`. |
 | `live-site/work/` | One HTML file per project and the old Volt redirect |
 | `live-site/css/` | Base styles in styles.css and portfolio overrides in personal.css |
