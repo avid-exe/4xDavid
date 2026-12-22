@@ -3,6 +3,11 @@
 
   var TZ        = 'Africa/Lagos';
   var SPOTIFY    = '/api/now-playing';
+  var usePreviews = false;
+  function artworkSource(img, file) {
+    img.dataset.original = '/' + file;
+    img.src = usePreviews ? '/preview/' + file + '.webp' : img.dataset.original;
+  }
   var ASSET_BASE = '/media/gallery/';
   var root = document.documentElement;
   // Set by each page's head script from the second page of a visit on: the
@@ -1059,7 +1064,7 @@
   function openDesign(button, original) {
     if (viewer.open) return;
     var image = original || button.querySelector('img');
-    full.src = image ? image.currentSrc || image.src : button.href;
+    full.src = image ? image.dataset.original || image.currentSrc || image.src : button.href;
     full.alt = image ? image.alt || button.getAttribute('aria-label') : 'My Yeat poster';
     viewer.setAttribute('aria-label', full.alt);
     viewer.showModal();
@@ -1233,7 +1238,8 @@
         image.alt = decodeURIComponent(file.slice(folder.length)).replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ');
         image.loading = 'lazy';
         image.decoding = 'async';
-        image.src = link.href = '/' + file;
+        link.href = '/' + file;
+        artworkSource(image, file);
         link.setAttribute('aria-haspopup', 'dialog');
         link.style.setProperty('--angle', [-6,4,-3,6,-5,2][index % 6] + 'deg');
         image.draggable = link.draggable = false;
@@ -1501,7 +1507,7 @@
         img.alt = '';
         img.draggable = false;
         img.decoding = 'async';
-        img.src = BASE + file;
+        artworkSource(img, file);
         button.appendChild(img);
         track.appendChild(button);
       });

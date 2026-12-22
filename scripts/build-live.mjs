@@ -1,5 +1,6 @@
 import {publicUrls} from './check-site.mjs';
 import {designs} from './designs.mjs';
+import {previews} from './previews.mjs';
 import {cp,mkdir,rm,writeFile} from 'node:fs/promises';
 import path from 'node:path';
 const output=path.resolve('dist');
@@ -14,5 +15,7 @@ const sitemap = [
   '</urlset>', ''
 ].join('\n');
 await writeFile(path.join(output,'sitemap.xml'), sitemap);
-await writeFile(path.join(output,'designs.json'),JSON.stringify(await designs(output)));
+const inventory = await designs(output);
+await writeFile(path.join(output,'designs.json'), JSON.stringify(inventory));
+await previews(output, inventory);
 console.log('Built David portfolio in dist/');

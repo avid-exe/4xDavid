@@ -2,7 +2,7 @@
 
 [www.4xdavid.me](https://www.4xdavid.me/)
 
-Run these commands from the folder containing this README. The active site uses Node.js and npm with no third-party build dependencies.
+Run `npm ci` from this folder using Node.js 24. The production build uses Sharp to make lightweight WebP previews. The gallery opens the originals at full resolution.
 
 - `npm run dev` serves the site at http://127.0.0.1:4173.
 - `npm run check` checks page links, images, fonts, script imports and the design list.
