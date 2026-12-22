@@ -38,3 +38,9 @@ The About me navigation sound uses [Nikovax’s Audio, Popular Sound Effects for
 Run npm run dev and open http://127.0.0.1:4173/spotify/setup. Register the exact callback http://127.0.0.1:4173/spotify/callback on your Spotify Web API app. Only the public Client ID goes into the form. Spotify asks for current and recent listening permissions. The local server saves .spotify.local.json outside live-site and dist. Keep this file private. To disconnect, revoke access in Spotify, remove this local file and restart the server.
 
 Static hosting alone cannot run the player API. On Vercel use this repository as the project root, build with npm run build and serve dist with api/now-playing.js. Set SPOTIFY_CLIENT_ID and SPOTIFY_REFRESH_TOKEN privately in the hosting environment using the client_id and refresh_token from your local setup. Repeat authorization when Spotify access expires and update the hosted values. Never commit credentials.
+
+## Optional Spotify pulse on Windows
+
+With the desktop Spotify app playing, run `npm run pulse` from the project root with the .NET 8 SDK installed. Stop with Ctrl+C. No startup task is installed. The helper reads Spotify's Windows output meter on active playback devices, without capturing audio or using the microphone. It publishes only one-byte loudness values. The ring emphasizes changes in level, not BPM. The site can show the cover and spin normally with the helper off.
+
+Keep a unique random publisher key in the ignored local file `.env.pulse.local` (raw text) and in Vercel Production as `PULSE_SECRET`. Never publish this file. The helper connects only to the production endpoint. The relay is ephemeral. Visitors on a different Vercel instance may see only the spinning record. No levels are stored.

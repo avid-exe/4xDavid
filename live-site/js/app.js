@@ -882,6 +882,9 @@
     var artist = $('#trackArtist');
     var trackLine = $('.player-track');
     var tag    = $('#player');
+    var ring = import('/js/record.js').then(function (module) {
+      return module.makeRing(vinyl.parentElement);
+    }).catch(function () { return null; });
 
     function paint(d) {
       var named = !!d.title;
@@ -890,7 +893,10 @@
       title.textContent = d.title || '';
       artist.textContent = d.artist || '';
       trackLine.hidden = !named;
-      vinyl.classList.toggle('spinning', !!d.isPlaying);
+      ring.then(function (render) {
+        if (render) render(d);
+        else vinyl.classList.toggle('spinning', !!d.isPlaying);
+      });
       art.hidden = !d.albumArt;
       if (d.albumArt && art.src !== d.albumArt) art.src = d.albumArt;
       if (!d.albumArt) art.removeAttribute('src');

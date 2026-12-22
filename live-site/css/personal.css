@@ -303,3 +303,46 @@ footer { flex-wrap:wrap; }
   ::view-transition-new(root) { animation:page-arrive 210ms 55ms ease-out both; }
   .design-viewer[open] img,.jump-menu[open] { animation:page-arrive 160ms ease-out both; }
 }
+/* Keep the artwork on the spindle. Only the two outer layers deform. */
+.record {
+  --energy: 0;
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+}
+.record .vinyl { width: 38px; height: 38px; }
+.record .vinyl-art { width: 56%; height: 56%; }
+.record-wave {
+  position: absolute;
+  inset: 0;
+  clip-path: circle(36%);
+  background: #ee36da;
+  opacity: .28;
+}
+.record-wave + .record-wave {
+  background: #00d7ff;
+  opacity: .44;
+  transform: rotate(155deg);
+}
+.record.active .record-wave {
+  background: linear-gradient(150deg,#ff30db 15%,#a648ff 56%,#ff36ca 86%);
+  opacity: calc(.72 + .28 * var(--energy));
+}
+.record.active .record-wave + .record-wave {
+  background: linear-gradient(115deg,#16f4ff,#00bffc 65%,#7363ff);
+  opacity: .92;
+}
+.record.active .vinyl {
+  box-shadow: 0 0 0 1px #bdfaff, 0 0 0 2px #00cdff, 0 0 5px #00bdff;
+}
+.record.active {
+  filter: drop-shadow(0 0 3px #009dff88) drop-shadow(0 0 5px rgb(253 38 220 / calc(.12 + .35 * var(--energy))));
+}
+.connect .player-tag { margin-left:-14px; gap:8px; }
+@media (prefers-reduced-motion: reduce) {
+  .record.active .vinyl { animation: none; }
+}
