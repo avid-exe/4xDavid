@@ -91,6 +91,40 @@
   // Low Orbit has its own gain so the speaker can mute everything without
   // changing the level of the short interaction sounds.
   var music, level, loop, loading, suspendTimer, startedAt;
+  // A quiet fifth with a short detuned echo, independent of the music slider.
+  var marsBus;
+  function fadeMars() {
+    if (!marsBus) return;
+    marsBus.gain.setTargetAtTime(0, music.currentTime, 0.008);
+    marsBus = null;
+  }
+  document.addEventListener('mars-open', function () {
+    if (!audioOn || !music || document.hidden) return;
+    fadeMars();
+    if (music.state !== 'running') music.resume().catch(function () {});
+    var bus = marsBus = music.createGain();
+    bus.gain.value = 0.012;
+    bus.connect(music.destination);
+    var start = music.currentTime;
+    [[293.66, 0, 1], [440, 0.13, 0.66], [439, 0.34, 0.22]].forEach(function (note, i) {
+      var tone = music.createOscillator();
+      var envelope = music.createGain();
+      var at = start + note[1];
+      tone.frequency.setValueAtTime(note[0] * 0.966, at);
+      tone.frequency.exponentialRampToValueAtTime(note[0], at + 0.1);
+      envelope.gain.setValueAtTime(0, at);
+      envelope.gain.linearRampToValueAtTime(note[2], at + 0.045);
+      envelope.gain.exponentialRampToValueAtTime(0.0001, at + 1.05);
+      tone.connect(envelope).connect(bus);
+      if (i === 2) tone.onended = function () {
+        bus.disconnect();
+        if (marsBus === bus) marsBus = null;
+      };
+      tone.start(at);
+      tone.stop(at + 1.06);
+    });
+  });
+  document.addEventListener('mars-close', fadeMars);
   function readVolume() {
     try {
       var value = Number(localStorage.getItem('orbitVolume') ?? 5);
@@ -101,6 +135,7 @@
   var volume = readVolume();
   function syncMusic() {
     if (!audioOn || document.hidden) {
+      fadeMars();
       if (!music) return;
       level.gain.setTargetAtTime(0, music.currentTime, 0.04);
       clearTimeout(suspendTimer);
@@ -1010,11 +1045,16 @@
       s.samples = [{ t:performance.now(), x:x, y:y }];
       s.el.style.zIndex = ++z;
       s.el.classList.add('is-dragging');
-      click('press');
+      s.marsTap = !!s.el.dataset.mars;
+      if (!s.marsTap) click('press');
       animatePieces();
     };
 
     var move = function (x, y) {
+      if (drag.marsTap && Math.hypot(x - drag.samples[0].x, y - drag.samples[0].y) >= 6) {
+        drag.marsTap = false;
+        click('press');
+      }
       drag.x = x - drag.offX;
       drag.y = y - drag.offY;
       constrain(drag);
@@ -1032,8 +1072,8 @@
         drag.vx = v.x;
         drag.vy = v.y;
       }
+      if (!drag.marsTap) click('release');
       drag = null;
-      click('release');
       animatePieces();
     };
 
@@ -1859,7 +1899,7 @@
           // whether the page still gets vertical swipes that start here
           sideways: getComputedStyle(el).touchAction !== 'none'
         };
-        if (e.pointerType === 'mouse' && !s.cfg.read) lift(e);
+        if (e.pointerType === 'mouse' && !s.cfg.read && !el.dataset.mars) lift(e);
       });
       el.addEventListener('pointermove', function (e) {
         var d = s.down;
