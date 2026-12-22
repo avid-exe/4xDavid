@@ -17,10 +17,14 @@ const pages = ['index.html', 'about.html', 'resume.html', 'design.html', ...(awa
 const files = new Set();
 const missing = [];
 async function verify(ref, from) {
-  if (!ref || /^(?:[a-z]+:|#|\/\/)/i.test(ref)) return;
+  if (!ref || /^(?:[a-z]+:|\/\/)/i.test(ref)) return;
   const url = new URL(ref, 'http://localhost/' + from);
   let name = decodeURIComponent(url.pathname.slice(1)) || 'index.html';
   if (!path.extname(name)) name += '.html';
+  if (url.hash && name.endsWith('.html')) {
+    const target = await readFile(path.join(root,name),'utf8').catch(() => '');
+    if (!target.includes('id="' + decodeURIComponent(url.hash.slice(1)) + '"')) missing.push(from + ' -> ' + ref);
+  }
   if (files.has(name)) return;
   files.add(name);
   const info = await stat(path.join(root, name)).catch(() => null);
@@ -28,9 +32,9 @@ async function verify(ref, from) {
 }
 export const publicUrls = [];
 const origin = 'https://www.4xdavid.me';
-for (const page of pages) {
+for (const page of [...pages, '404.html']) {
   const html = await readFile(path.join(root, page), 'utf8');
-  if (page !== 'work/volt.html') {
+  if (page !== 'work/volt.html' && page !== '404.html') {
     const url = origin + '/' + (page === 'index.html' ? '' : page.replace(/\.html$/, ''));
     if (!html.includes('<link rel="canonical" href="' + url + '">') ||
         !html.includes('<meta property="og:url" content="' + url + '">')) {
