@@ -12,3 +12,6 @@
 .orbit::after { top:50%; left:50%; margin:-3px; width:6px; height:6px; background:#ffcfaf; box-shadow:0 0 10px #ff9265; transform:translateX(115px); }
 @keyframes satellite { from { transform:rotate(0) translateX(115px); } to { transform:rotate(360deg) translateX(115px); } }
 @media (prefers-reduced-motion:no-preference) { .orbit::after { animation:satellite 14s linear infinite; } }
+.mars-note { width:min(350px,90vw); box-sizing:border-box; padding:24px; margin:auto; border:1px solid #ffffff24; border-radius:20px; }
+.mars-note::backdrop { background:#08080bd9; }
+.mars-note button { background:none; border:0; cursor:pointer; font:inherit; text-decoration:underline; }

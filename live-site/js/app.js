@@ -1722,6 +1722,7 @@
     var stickers = SET.map(function (cfg, i) {
       var el = document.createElement('div');
       el.className = 'sticker';
+      if (cfg.f.endsWith('/mars.svg')) el.dataset.mars = 'true';
       if (cfg.f.includes('/yeat')) el.classList.add('glow-yellow');
       if (cfg.f.endsWith('/alien.png')) el.classList.add('glow-green');
       el.style.zIndex = i + 1;
@@ -2026,3 +2027,4 @@
   })();
 })();
 import('/js/shortcuts.js').catch(() => {});
+if (document.querySelector('.stickers,.collage-canvas')) import('/js/mars.js').catch(() => {});
