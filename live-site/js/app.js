@@ -1103,6 +1103,39 @@
   viewer.innerHTML = '<button type="button" aria-label="Close image"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img alt="">';
   document.body.appendChild(viewer);
   var full = viewer.querySelector('img');
+  var slides = [], slide = 0, swipe;
+  var count = document.createElement('span');
+  count.className = 'slide-count';
+  count.setAttribute('aria-live', 'polite');
+  viewer.appendChild(count);
+  function showSlide(index) {
+    slide = (index + slides.length) % slides.length;
+    var item = slides[slide];
+    viewer.classList.remove('actual-size');
+    full.src = item.src;
+    full.alt = item.alt;
+    viewer.setAttribute('aria-label', item.alt);
+    count.textContent = slides.length > 1 ? (slide + 1) + ' / ' + slides.length : '';
+  }
+  viewer.addEventListener('keydown', function (e) {
+    if (slides.length < 2 || !['ArrowRight','ArrowLeft'].includes(e.key)) return;
+    e.preventDefault();
+    showSlide(slide + (e.key === 'ArrowRight' ? 1 : -1));
+  });
+  viewer.addEventListener('touchstart', function (e) {
+    swipe = e.touches.length === 1 && !viewer.classList.contains('actual-size') ? e.touches[0] : null;
+  }, {passive:true});
+  viewer.addEventListener('touchcancel', function () { swipe = null; });
+  viewer.addEventListener('touchend', function (e) {
+    if (!swipe || slides.length < 2) return;
+    var dx = e.changedTouches[0].clientX - swipe.clientX;
+    var dy = e.changedTouches[0].clientY - swipe.clientY;
+    swipe = null;
+    if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.5)) {
+      if (e.cancelable) e.preventDefault();
+      showSlide(slide + (dx < 0 ? 1 : -1));
+    }
+  }, {passive:false});
   viewer.addEventListener('click', function (e) {
     if (e.target !== full) viewer.close();
     else {
@@ -1117,15 +1150,32 @@
     }
   });
   viewer.addEventListener('close', function () {
+    slides = [];
+    swipe = null;
     viewer.classList.remove('actual-size');
     full.removeAttribute('src');
   });
   function openDesign(button, original) {
     if (viewer.open) return;
     var image = original || button.querySelector('img');
-    full.src = image ? image.dataset.original || image.currentSrc || image.src : button.href;
-    full.alt = image ? image.alt || button.getAttribute('aria-label') : 'My Yeat poster';
-    viewer.setAttribute('aria-label', full.alt);
+    function entry(el, img) {
+      return {
+        src: img ? img.dataset.original || img.currentSrc || img.src : el.href,
+        alt: (img && img.alt) || el.getAttribute('aria-label') || 'Artwork'
+      };
+    }
+    var selected = entry(button, image);
+    var group = button.closest('.art-grid, .about-art');
+    var links = group ? $$('a', group) : button.matches('.design-piece') ?
+      $$('.design-piece') : button.closest('.project-capture') ? $$('.project-capture a') : [];
+    var unique = new Map();
+    links.forEach(function (link) {
+      var item = entry(link, link.querySelector('img'));
+      if (item.src) unique.set(item.src, item);
+    });
+    unique.set(selected.src, selected);
+    slides = Array.from(unique.values());
+    showSlide(slides.indexOf(selected));
     viewer.showModal();
   }
 

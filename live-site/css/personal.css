@@ -286,3 +286,5 @@ footer { flex-wrap:wrap; }
 .music-volume output { float:right; color:var(--text-muted); }
 .music-volume input { display:block; width:100%; margin:10px 0 0; accent-color:var(--text-strong); }
 @media print { .music-volume { display:none; } }
+.slide-count { position:fixed; bottom:max(18px,env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); padding:4px 12px; background:#111b; color:#fff; border-radius:18px; font-size:12px; font-variant-numeric:tabular-nums; pointer-events:none; }
+.slide-count:empty,.actual-size .slide-count { display:none; }
