@@ -270,6 +270,27 @@
   // Use Lagos time for the greeting and clock.
   var greetingEl = $('#greeting');
   var clockEl    = $('#clock');
+  if (clockEl) {
+    var weather = document.createElement('a');
+    weather.href = 'https://open-meteo.com/';
+    weather.title = 'Weather by Open-Meteo';
+    weather.hidden = true;
+    clockEl.parentElement.before(weather);
+    async function updateWeather() {
+      if (document.hidden) return;
+      try {
+        var response = await fetch('/api/weather');
+        if (!response.ok) throw new Error();
+        var data = await response.json();
+        if (!Number.isFinite(data.celsius)) throw new Error();
+        weather.textContent = 'Ilesa ' + data.celsius + '°C · Open-Meteo';
+        weather.hidden = false;
+      } catch (e) { weather.hidden = true; }
+    }
+    updateWeather();
+    setInterval(updateWeather, 900000);
+    document.addEventListener('visibilitychange', updateWeather);
+  }
   var timeFmt = new Intl.DateTimeFormat('en-US', {
     timeZone: TZ, hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true
   });

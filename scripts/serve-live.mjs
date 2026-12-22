@@ -1,4 +1,5 @@
 import {spotify} from './spotify.mjs';
+import weather from '../api/weather.js';
 import {designs} from './designs.mjs';
 import http from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
@@ -7,6 +8,7 @@ const root=path.resolve('live-site');
 const types={'.mp3':'audio/mpeg','.wav':'audio/wav','.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.woff2':'font/woff2','.mp4':'video/mp4','.pdf':'application/pdf'};
 http.createServer(async(req,res)=>{try{
   const route=new URL(req.url,'http://localhost').pathname;
+  if(route==='/api/weather') return await weather(req,res);
   if(route==='/api/now-playing'||route.startsWith('/spotify/'))return await spotify(req,res);
   let name=decodeURIComponent(new URL(req.url,'http://localhost').pathname);if(name==='/designs.json'){
   res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
