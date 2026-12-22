@@ -320,27 +320,33 @@ footer { flex-wrap:wrap; }
   position: absolute;
   inset: 0;
   clip-path: circle(36%);
-  background: #ee36da;
+  background: #918e94;
   opacity: .28;
 }
 .record-wave + .record-wave {
-  background: #00d7ff;
   opacity: .44;
   transform: rotate(155deg);
 }
-.record.active .record-wave {
-  background: linear-gradient(150deg,#ff30db 15%,#a648ff 56%,#ff36ca 86%);
-  opacity: calc(.72 + .28 * var(--energy));
+/* Diffuse the sleeve behind both contours. The label stays sharp. */
+.record-wave::before, .record.active::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sleeve, linear-gradient(135deg,#ddd,#888)) center/cover;
+  filter: blur(7px) saturate(2.2) brightness(2.1);
 }
-.record.active .record-wave + .record-wave {
-  background: linear-gradient(115deg,#16f4ff,#00bffc 65%,#7363ff);
-  opacity: .92;
+.record.active::before {
+  border-radius: 50%;
+  opacity: calc(.42 + .45 * var(--energy));
 }
+.record-wave + .record-wave::before {
+  background-size: 160%;
+  filter: blur(9px) saturate(1.8) brightness(2.9);
+}
+.record.active .record-wave { opacity: 1; }
+.record.active .record-wave + .record-wave { opacity: .86; }
 .record.active .vinyl {
-  box-shadow: 0 0 0 1px #bdfaff, 0 0 0 2px #00cdff, 0 0 5px #00bdff;
-}
-.record.active {
-  filter: drop-shadow(0 0 3px #009dff88) drop-shadow(0 0 5px rgb(253 38 220 / calc(.12 + .35 * var(--energy))));
+  box-shadow: 0 0 0 1px #ffffffbe, 0 0 0 2px #ffffff38, 0 0 5px #1113;
 }
 .connect .player-tag { margin-left:-14px; gap:8px; }
 @media (prefers-reduced-motion: reduce) {
