@@ -147,14 +147,27 @@
     };
     paintAudio();
     syncMusic();
-    audioBtn.addEventListener('click', function () {
-      audioOn = !audioOn;
+    function setAudio(enabled) {
+      if (enabled === audioOn) return;
+      audioOn = enabled;
       syncMusic();
       if (!audioOn) silencePen();
       if (!audioOn && aboutSound) aboutSound.pause();
-      try { localStorage.setItem('audio', audioOn ? 'on' : 'off'); } catch (e) {}
       if (window.__cuelume) window.__cuelume.setEnabled(audioOn);
       paintAudio();
+    }
+    audioBtn.addEventListener('click', function () {
+      setAudio(!audioOn);
+      try { localStorage.setItem('audio', audioOn ? 'on' : 'off'); } catch (e) {}
+    });
+    function restoreAudio() {
+      try { setAudio(localStorage.getItem('audio') === 'on'); } catch (e) {}
+    }
+    window.addEventListener('pageshow', function (event) {
+      if (event.persisted) restoreAudio();
+    });
+    window.addEventListener('storage', function (event) {
+      if (event.key === 'audio' || event.key === null) restoreAudio();
     });
   }
 
@@ -237,6 +250,9 @@
     };
     note.querySelector('.sound-note-x').addEventListener('click', close);
     if (audioBtn) audioBtn.addEventListener('click', close, {once:true});
+    window.addEventListener('storage', function (event) {
+      if (!preview && (event.key === 'audio' || event.key === 'soundNote3')) close();
+    });
     window.addEventListener('pageshow', function (e) { if (e.persisted && !preview) close(); });
     note.querySelector('.sound-note-off').addEventListener('click', function () {
       // Through the real toggle, so there is one path that switches sound on
