@@ -39,7 +39,19 @@ export function makeRing(record) {
   let grid, tempo;
   let socket, retry, frame, last = 0, peak = 0, floor = 0, ceiling = 0, pulse = 0, lastPacket = -Infinity;
 
-  function draw(time, power) {
+  const bands = new Float32Array(12);
+  const hits = new Float32Array(12);
+  let spectral = false;
+
+  // Mirror the spectrum, with bass at the bottom and treble at the top.
+  function contour(a) {
+    const index = Math.abs(Math.atan2(Math.cos(a), Math.sin(a))) * 11 / Math.PI;
+    const lo = Math.floor(index);
+    const blend = (1 - Math.cos(Math.PI * (index - lo))) / 2;
+    return bands[lo] * (1 - blend) + bands[Math.min(11,lo+1)] * blend;
+  }
+
+  function draw(time, power, mix) {
     const angle = seed % 17 + time * 0.002;
     vinyl.style.scale = String(1 + 0.06 * power);
     record.style.setProperty('--energy', power.toFixed(2));
@@ -49,7 +61,9 @@ export function makeRing(record) {
         const a = Math.PI * i / 32;
         const crest = .5 + .31 * Math.sin(a * (4 + seed % 3) + angle + layer * 2)
           + .19 * Math.cos(9 * a - angle * 2 + layer);
-        const r = 20.7 + power + (layer ? 1.2 + 4.6 * power : 1.6 + 5.5 * power) * crest;
+        const ambient = power + (layer ? 1.2 + 4.6 * power : 1.6 + 5.5 * power) * crest;
+        const level = contour(a + (layer ? .13 : 0));
+        const r = 20.7 + ambient * (1 - mix) + mix * (.35 + level * (layer ? 5.3 : 6.8));
         path.push((28 + r * Math.cos(a)).toFixed(2) + 'px ' + (28 + r * Math.sin(a)).toFixed(2) + 'px');
       }
       wave.style.clipPath = 'polygon(' + path.join(',') + ')';
@@ -66,9 +80,15 @@ export function makeRing(record) {
       const wave = .24 + .76 * grid.power(position);
       const live = Math.min(1, Math.max(0, (800 - age) / 450));
       pulse = Math.max(age < 100 ? peak : 0, pulse * Math.exp(-elapsed / 145));
-      // Keep a readable beat even when the output meter is heavily compressed.
+      const mix = playing && spectral ? live : 0;
+      for (let i=0;i<bands.length;i++) {
+        bands[i] = Math.max(hits[i], bands[i] * Math.exp(-elapsed / 95));
+      }
+      hits.fill(0);
+      const bass = Math.max(bands[0],bands[1],bands[2]);
+      const kick = .75 * bass + .25 * Math.max(...bands);
       const strength = Math.max(wave * (1 - live * (tempo ? .25 : .75)), pulse);
-      draw(position, playing ? strength : .15 + .45 * wave);
+      draw(position, playing ? strength * (1 - mix) + kick * mix : .15 + .45 * wave, mix);
     }
     frame = requestAnimationFrame(tick);
   }
@@ -78,7 +98,19 @@ export function makeRing(record) {
     ws.binaryType = 'arraybuffer';
     socket = ws;
     ws.onmessage = event => {
-      if (socket !== ws || event.data.byteLength !== 1) return;
+      if (socket !== ws || ![1,12].includes(event.data.byteLength)) return;
+      spectral = event.data.byteLength === 12;
+      if (spectral) {
+        const levels = new Uint8Array(event.data);
+        const now = performance.now();
+        if (now - lastPacket > 500) bands.fill(0);
+        for (let i=0;i<levels.length;i++) hits[i] = Math.max(hits[i], levels[i] / 255);
+        const bass = Math.max(...hits.subarray(0,3));
+        if (tempo && bass > .75 && peak < .5) grid.onset(now - started);
+        peak = bass;
+        lastPacket = now;
+        return;
+      }
       const level = new Uint8Array(event.data)[0] / 255;
       // Mastered tracks can have just a few steps of variation at the meter.
       // Follow the local range, with a noise floor to keep silence still.
@@ -138,6 +170,8 @@ export function makeRing(record) {
     if (changed || seek || tempo !== data.bpm) {
       lastPacket = -Infinity;
       peak = pulse = 0;
+      bands.fill(0);
+      hits.fill(0);
       if (!data.albumArt || cover.currentSrc !== data.albumArt) record.style.removeProperty('--sleeve');
       song = data.songUrl;
       seed = 0;

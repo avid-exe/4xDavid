@@ -4,7 +4,7 @@ import {once} from 'node:events';
 import {WebSocket} from 'ws';
 import {createRelay} from '../api/pulse.js';
 
-test('only a signed-in publisher can broadcast single-byte levels', {timeout:5000}, async t => {
+test('only a signed-in publisher can broadcast volume and 12-band levels', {timeout:5000}, async t => {
   const server = createRelay('test-only');
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
@@ -25,6 +25,11 @@ test('only a signed-in publisher can broadcast single-byte levels', {timeout:500
   assert.equal(String((await once(source,'message'))[0]), 'ready');
   source.send(Buffer.from([159]));
   assert.deepEqual((await once(viewer,'message'))[0], Buffer.from([159]));
+  const bands = Buffer.from([255,121,98,35,0,20,120,220,230,210,90,14]);
+  source.send(bands);
+  assert.deepEqual((await once(viewer,'message'))[0], bands);
+  source.send(Buffer.alloc(2));
+  assert.equal((await once(source,'close'))[0],1008);
   viewer.send(Buffer.from([100]));
   assert.equal((await once(viewer,'close'))[0],1008);
 });

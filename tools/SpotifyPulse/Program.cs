@@ -35,7 +35,16 @@ float Peak(List<AudioSessionControl> meters) =>
 if (args.Contains("--check")) {
     var meters = FindSpotify();
     Console.WriteLine($"Spotify sessions: {meters.Count}, peak: {Peak(meters):F3}");
-    meters.ForEach(m => m.Dispose());
+    foreach (var m in meters) {
+        using var spec = new Spectrum(m.GetProcessID);
+        var bands = new byte[12];
+        for (int i=0;i<10;i++) {
+            await Task.Delay(35);
+            spec.Read(bands);
+            Console.WriteLine(string.Join(" ", bands));
+        }
+        m.Dispose();
+    }
     return;
 }
 
@@ -43,6 +52,7 @@ var secret = File.ReadAllText(".env.pulse.local").Trim();
 Console.WriteLine("Spotify Pulse | Ctrl+C to stop. Only Spotify volume levels leave this PC.");
 while (!token.IsCancellationRequested) {
     var meters = new List<AudioSessionControl>();
+    Spectrum? spectrum = null;
     try {
         using var socket = new ClientWebSocket();
         socket.Options.SetRequestHeader("Authorization", "Bearer " + secret);
@@ -56,22 +66,40 @@ while (!token.IsCancellationRequested) {
         var clock = Stopwatch.StartNew();
         long refresh = 0, lastSound = 0;
         var packet = new byte[1];
+        var bands = new byte[12];
+        long lastSpectrum = -1000;
         while (!closed.IsCompleted && !token.IsCancellationRequested) {
             if (clock.ElapsedMilliseconds >= refresh) {
                 meters.ForEach(m => m.Dispose());
                 meters = FindSpotify();
+                var pid = meters.MaxBy(m => m.AudioMeterInformation.MasterPeakValue)?.GetProcessID;
+                if (spectrum?.Pid != pid) {
+                    spectrum?.Dispose();
+                    spectrum = null;
+                    if (pid is > 0) {
+                        try {
+                            spectrum = new Spectrum(pid.Value);
+                            Console.WriteLine("Connected to Spotify's 12-band spectrum.");
+                        } catch (Exception ex) {
+                            Console.WriteLine($"Using volume meter ({ex.GetType().Name}).");
+                        }
+                    }
+                }
                 refresh = clock.ElapsedMilliseconds + 5000;
             }
             var peak = Math.Clamp(Peak(meters), 0f, 1f);
-            if (peak > .0001f) lastSound = clock.ElapsedMilliseconds;
+            spectrum?.Read(bands);
+            if (spectrum != null && bands.Any(b => b > 0)) lastSpectrum = clock.ElapsedMilliseconds;
+            if (peak > .0001f || clock.ElapsedMilliseconds == lastSpectrum) lastSound = clock.ElapsedMilliseconds;
             if (clock.ElapsedMilliseconds - lastSound < 500) {
                 packet[0] = (byte)Math.Round(peak * 255);
-                await socket.SendAsync(packet, WebSocketMessageType.Binary, true, token);
+                var levels = spectrum != null && clock.ElapsedMilliseconds - lastSpectrum < 200 ? bands : packet;
+                await socket.SendAsync(levels, WebSocketMessageType.Binary, true, token);
             }
-            await Task.Delay(meters.Count == 0 ? 1000 : 40, token);
+            await Task.Delay(meters.Count == 0 ? 1000 : 28, token);
         }
     } catch (OperationCanceledException) when (token.IsCancellationRequested) { break; }
     catch (Exception ex) { Console.WriteLine($"Connection or meter unavailable ({ex.GetType().Name}). Retrying."); }
-    finally { meters.ForEach(m => m.Dispose()); }
+    finally { spectrum?.Dispose(); meters.ForEach(m => m.Dispose()); }
     if (stop.Token.WaitHandle.WaitOne(4000)) break;
 }

@@ -3,9 +3,10 @@ import {WebSocketServer} from 'ws';
 
 export function createRelay(secret) {
   const server = http.createServer((req, res) => res.writeHead(426).end());
-  const hub = new WebSocketServer({server, maxPayload: 1, perMessageDeflate: false});
+  const hub = new WebSocketServer({server, maxPayload: 12, perMessageDeflate: false});
   let publisher;
   hub.on('connection', (socket, req) => {
+    socket.on('error', () => socket.terminate());
     if (req.headers.authorization) {
       if (!secret || req.headers.authorization !== 'Bearer ' + secret) {
         socket.close(1008);
@@ -15,7 +16,7 @@ export function createRelay(secret) {
       publisher = socket;
       socket.on('close', () => { if (publisher === socket) publisher = undefined; });
       socket.on('message', (bytes, binary) => {
-        if (publisher !== socket || !binary || bytes.length !== 1) return socket.close(1008);
+        if (publisher !== socket || !binary || ![1,12].includes(bytes.length)) return socket.close(1008);
         for (const peer of hub.clients) {
           if (peer !== publisher && peer.readyState === 1 && !peer.bufferedAmount) peer.send(bytes);
         }
