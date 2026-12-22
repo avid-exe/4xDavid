@@ -1,17 +1,90 @@
-@font-face { font-family:Inter; src:url(/fonts/inter-latin.woff2) format('woff2'); font-display:swap; }
-.lost,.mars-note { background:#0d0d12 radial-gradient(ellipse at 50% 20%, #38221e, transparent 60%); color:#e9e5e4; text-align:center; font:14px/1.6 Inter,system-ui,sans-serif; }
-.lost { margin:0; min-height:100svh; display:grid; place-items:center; }
-.lost main { max-width:340px; padding:28px; }
-.lost h1,.mars-note h2 { font:500 22px/1.35 Inter,system-ui,sans-serif; letter-spacing:-.65px; color:white; }
-.lost a,.mars-note button { display:inline-block; color:#ffb794; text-underline-offset:4px; padding:12px; }
-.signal { margin-top:36px; color:#eda988; font:11px monospace; letter-spacing:2px; text-transform:uppercase; }
-.orbit { width:230px; height:230px; display:grid; place-items:center; position:relative; margin:auto; }
-.orbit img { width:144px; height:144px; filter:drop-shadow(0 0 24px #fe956628); }
-.orbit::before,.orbit::after { content:""; position:absolute; border-radius:50%; }
-.orbit::before { inset:0; border:1px solid #ffc4a42e; }
-.orbit::after { top:50%; left:50%; margin:-3px; width:6px; height:6px; background:#ffcfaf; box-shadow:0 0 10px #ff9265; transform:translateX(115px); }
-@keyframes satellite { from { transform:rotate(0) translateX(115px); } to { transform:rotate(360deg) translateX(115px); } }
-@media (prefers-reduced-motion:no-preference) { .orbit::after { animation:satellite 14s linear infinite; } }
-.mars-note { width:min(350px,90vw); box-sizing:border-box; padding:24px; margin:auto; border:1px solid #ffffff24; border-radius:20px; }
-.mars-note::backdrop { background:#08080bd9; }
-.mars-note button { background:none; border:0; cursor:pointer; font:inherit; text-decoration:underline; }
+@font-face {
+  font-family: OrbitText;
+  src: url(/fonts/inter-latin.woff2) format('woff2');
+  font-weight: 400 500;
+  font-display: swap;
+}
+
+.lost, .mars-note {
+  background: #101012;
+  color: #c9c5c3;
+  text-align: center;
+  font: 400 15px/1.6 OrbitText, system-ui, sans-serif;
+}
+.lost { margin: 0; min-height: 100svh; display: grid; place-items: center; }
+.lost main { width: min(400px, 90vw); padding-block: 32px; }
+.mars-note {
+  box-sizing: border-box;
+  width: min(392px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 32px 24px 20px;
+  margin: auto;
+  border: 1px solid #ffffff20;
+  border-radius: 20px;
+  box-shadow: 0 24px 80px #0006;
+  overscroll-behavior: contain;
+}
+.mars-note::backdrop { background: #08080bd9; backdrop-filter: blur(4px); }
+html:has(.mars-note[open]) { overflow: hidden; }
+.mars-note p, .lost p { margin: 0 auto; max-width: 32ch; text-wrap: balance; }
+#postcard-title:focus { outline: none; }
+.mars-note h2, .lost h1 {
+  font: 500 clamp(21px, 6vw, 25px)/1.24 OrbitText, system-ui, sans-serif;
+  color: #faf7f5;
+  margin: 12px 0;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+.mars-note .signed { margin-top: 16px; color: #f4efeb; }
+.mars-note form { margin: 20px auto 0; }
+.lost a, .mars-note button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: none;
+  background: transparent;
+  color: #f2b18f;
+  text-decoration: none;
+  font: 500 14px/1.5 OrbitText, system-ui, sans-serif;
+  cursor: pointer;
+}
+.lost a { margin-top: 24px; }
+.lost a:hover, .mars-note button:hover { color: #ffd4bc; }
+.lost a:focus-visible, .mars-note button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 8px; }
+.lost .signal, .mars-note .signal {
+  margin-top: 28px;
+  color: #c7a99a;
+  font: 400 13px/1.5 OrbitText, system-ui, sans-serif;
+}
+.signal span { padding: 0 4px; }
+.orbit {
+  width: min(204px, 58vw, 32dvh);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  position: relative;
+  margin: auto;
+  border: 1px solid #b8856b47;
+  border-radius: 50%;
+}
+.lost .orbit { width: min(264px, 66vw, 40dvh); }
+.orbit img { width: 68%; height: auto; }
+.orbit::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  transform: rotate(132deg);
+  background: radial-gradient(circle at 50% 4px, #ffd3b4 0 3px, transparent 3.6px);
+}
+@keyframes orbit-pass { from { transform: rotate(72deg); } to { transform: rotate(132deg); } }
+@media (prefers-reduced-motion: no-preference) {
+  .orbit::before { animation: orbit-pass 1.8s cubic-bezier(.2,.7,.3,1); }
+}
+@media (max-height: 580px) {
+  .mars-note { padding-block: 16px 8px; }
+  .mars-note .signal, .mars-note .signed, .mars-note form, .lost .signal { margin-top: 8px; }
+  .orbit, .lost .orbit { width: min(24dvh, 128px); }
+}
