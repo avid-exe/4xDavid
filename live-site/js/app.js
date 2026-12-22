@@ -1386,11 +1386,11 @@
     };
     var SET = [
       ['media/stickers/mars.svg',220,220,72,12,96,-14],
-      ['media/stickers/yeat.png',1,1,0,0,106,-12],
+      ['media/stickers/yeat.webp',1,1,0,0,106,-12],
       ['media/stickers/earth.svg',200,200,0,0,96,12],
-      ['media/stickers/alien.png',1,1,0,0,93,16],
+      ['media/stickers/alien.webp',1,1,0,0,93,16],
       ['media/stickers/music.svg',200,200,0,0,93,-12],
-      ['media/stickers/yeat-eye.png',1,1,0,0,96,10],
+      ['media/stickers/yeat-eye.webp',1,1,0,0,96,10],
       ['media/stickers/atlas.svg',2048,1872,263,0,120,12],
       ['icons/atlas-library.svg',32,32,168,bottom+8,105,-9],
       ['media/stickers/bolt.svg',670,940,410,bottom-16,94,10],
@@ -1724,7 +1724,7 @@
       el.className = 'sticker';
       if (cfg.f.endsWith('/mars.svg')) el.dataset.mars = 'true';
       if (cfg.f.includes('/yeat')) el.classList.add('glow-yellow');
-      if (cfg.f.endsWith('/alien.png')) el.classList.add('glow-green');
+      if (cfg.f.endsWith('/alien.webp')) el.classList.add('glow-green');
       el.style.zIndex = i + 1;
       var cv = document.createElement('canvas');
       el.appendChild(cv);
