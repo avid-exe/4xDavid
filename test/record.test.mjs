@@ -1,8 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {makeRing} from '../live-site/js/record.js';
+import {makeRing, beatGrid} from '../live-site/js/record.js';
 
-test('the ring animates without a helper, follows live peaks and settles on pause', t => {
+test('120 BPM repeats every 500 ms and follows a consistent off-grid attack', () => {
+  const grid = beatGrid(120);
+  assert.equal(grid.power(500), 1);
+  assert.equal(grid.power(750), 0);
+  for (const t of [125,625,1125,1625]) grid.onset(t);
+  assert.ok(grid.power(2125) > .99);
+  assert.ok(grid.power(2375) < .01);
+});
+
+test('the ring follows live peaks and keeps softer motion for the last song', t => {
   let frame, meter, visible, energy, motion;
   const style = {
     setProperty(key, value) { if (key === '--energy') energy = Number(value); },
@@ -22,7 +31,7 @@ test('the ring animates without a helper, follows live peaks and settles on paus
   let now=10000;
   t.mock.method(performance,'now',()=>now);
   const render=makeRing(stub);
-  const song={songUrl:'test',isPlaying:true};
+  const song={songUrl:'test',isPlaying:true,bpm:120};
   render(song);
   visible([{isIntersecting:true}]);
   frame(now);
@@ -35,6 +44,9 @@ test('the ring animates without a helper, follows live peaks and settles on paus
   frame(now+=1000);
   assert.ok(energy>=.24 && energy<1);
   render({...song,isPlaying:false});
+  frame(now+=500);
+  assert.ok(energy>0 && energy<.7);
+  render({});
   assert.equal(frame,null);
   assert.equal(energy,undefined);
 });

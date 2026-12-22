@@ -324,7 +324,7 @@ footer { flex-wrap:wrap; }
   opacity: .28;
 }
 .record-wave + .record-wave {
-  opacity: .44;
+  opacity: .65;
   transform: rotate(155deg);
 }
 /* Diffuse the sleeve behind both contours. The label stays sharp. */

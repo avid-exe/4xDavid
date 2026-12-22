@@ -1,3 +1,24 @@
+// Repeating beat grid. Each loud onset votes for a position in one beat.
+// Circular averaging keeps peaks immediately before and after zero together.
+export function beatGrid(bpm) {
+  const period = 60000 / bpm;
+  const rate = 2 * Math.PI / period;
+  let x = 0, y = 0, offset = 0, previous = -Infinity;
+  return {
+    onset(position) {
+      if (position - previous < period * .58) return;
+      previous = position;
+      x = x * .86 + Math.cos(position * rate);
+      y = y * .86 + Math.sin(position * rate);
+      if (Math.hypot(x, y) > 2.3) offset = Math.atan2(y, x);
+    },
+    power(position) {
+      const phase = position * rate - offset;
+      return ((1 + Math.cos(phase)) / 2) ** 3;
+    }
+  };
+}
+
 export function makeRing(record) {
   const waves = record.querySelectorAll('.record-wave');
   const vinyl = record.querySelector('.vinyl');
@@ -15,6 +36,7 @@ export function makeRing(record) {
   paintCover();
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let visible = false, playing = false, seed = 0, song, endTimer, started = 0;
+  let grid, tempo;
   let socket, retry, frame, last = 0, peak = 0, floor = 0, ceiling = 0, pulse = 0, lastPacket = -Infinity;
 
   function draw(time, power) {
@@ -27,7 +49,7 @@ export function makeRing(record) {
         const a = Math.PI * i / 32;
         const crest = .5 + .31 * Math.sin(a * (4 + seed % 3) + angle + layer * 2)
           + .19 * Math.cos(9 * a - angle * 2 + layer);
-        const r = 21 + power + (layer ? 1 + 3.7 * power : 1.5 + 4.5 * power) * crest;
+        const r = 20.7 + power + (layer ? 1.2 + 4.6 * power : 1.6 + 5.5 * power) * crest;
         path.push((28 + r * Math.cos(a)).toFixed(2) + 'px ' + (28 + r * Math.sin(a)).toFixed(2) + 'px');
       }
       wave.style.clipPath = 'polygon(' + path.join(',') + ')';
@@ -40,14 +62,13 @@ export function makeRing(record) {
       const elapsed = now - last;
       last = now;
       const age = now - lastPacket;
-      // The playback clock provides decorative motion, not measured beats.
-      // Crossfade to it if the desktop meter goes away mid-track.
-      const position = (now - started) / 1000;
-      const phase = position * (1.15 + (seed % 55) / 100) * Math.PI * 2;
-      const wave = .24 + .74 * ((1 + Math.cos(phase)) / 2) ** 2;
-      const mix = Math.min(1, Math.max(0, (age - 350) / 450));
+      const position = now - started;
+      const wave = .24 + .76 * grid.power(position);
+      const live = Math.min(1, Math.max(0, (800 - age) / 450));
       pulse = Math.max(age < 100 ? peak : 0, pulse * Math.exp(-elapsed / 145));
-      draw(position * 1000, pulse + (wave - pulse) * mix);
+      // Keep a readable beat even when the output meter is heavily compressed.
+      const strength = Math.max(wave * (1 - live * (tempo ? .25 : .75)), pulse);
+      draw(position, playing ? strength : .15 + .45 * wave);
     }
     frame = requestAnimationFrame(tick);
   }
@@ -65,6 +86,7 @@ export function makeRing(record) {
       floor = Math.min(level, floor + .04 * (level - floor));
       ceiling = Math.max(level, ceiling + .025 * (level - ceiling));
       const attack = (level - floor) / Math.max(3 / 255, ceiling - floor);
+      if (tempo && attack > .65 && peak < .55 && level > .05) grid.onset(performance.now() - started);
       peak = Math.min(1, level * 20) * (.12 + .88 * attack);
       lastPacket = performance.now();
     };
@@ -79,9 +101,13 @@ export function makeRing(record) {
     clearTimeout(retry);
     record.classList.toggle('active', playing);
     vinyl.classList.toggle('spinning', playing);
-    if (playing && visible && !document.hidden && !still.matches) {
+    if (song && visible && !document.hidden && !still.matches) {
       if (!frame) frame = requestAnimationFrame(tick);
-      if (!socket && window.WebSocket) connect();
+      if (playing && !socket && window.WebSocket) connect();
+      if (!playing && socket) {
+        socket.close();
+        socket = null;
+      }
       return;
     }
     socket?.close();
@@ -101,19 +127,23 @@ export function makeRing(record) {
   document.addEventListener('visibilitychange', refresh);
   return data => {
     clearTimeout(endTimer);
-    if (!playing || song !== data.songUrl || Number.isFinite(data.progressMs)) {
-      started = performance.now() - (data.progressMs || 0);
-    }
+    const now = performance.now();
+    const changed = song !== data.songUrl || playing !== !!data.isPlaying;
+    const seek = Number.isFinite(data.progressMs) && Math.abs(now - started - data.progressMs) > 250;
+    if (changed || seek || Number.isFinite(data.progressMs)) started = now - (data.progressMs || 0);
     playing = !!data.isPlaying;
     if (playing && Number.isFinite(data.progressMs)) {
       endTimer = setTimeout(() => { playing = false; refresh(); }, Math.max(0, data.durationMs - data.progressMs));
     }
-    if (song !== data.songUrl) {
+    if (changed || seek || tempo !== data.bpm) {
       lastPacket = -Infinity;
+      peak = pulse = 0;
       if (!data.albumArt || cover.currentSrc !== data.albumArt) record.style.removeProperty('--sleeve');
       song = data.songUrl;
       seed = 0;
       for (const c of song || '') seed = (seed * 31 + c.charCodeAt(0)) >>> 0;
+      tempo = data.bpm;
+      grid = beatGrid(tempo || 78 + seed % 32);
     }
     refresh();
   };

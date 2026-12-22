@@ -907,19 +907,32 @@
         tag.href = '/spotify/setup';
       }
     }
-    var fetching = false;
+      var fetching = false, pollTimer;
     async function poll() {
       if (document.hidden || fetching) return;
       fetching = true;
+        clearTimeout(pollTimer);
+        var delay = 15000;
       try {
+          var sent = performance.now();
         var response = await fetch(SPOTIFY, {cache:'no-store'});
         if (!response.ok) throw new Error();
-        paint(await response.json());
+          var data = await response.json();
+          if (data.isPlaying && Number.isFinite(data.progressMs) && Number.isFinite(data.durationMs)) {
+            // Account for transit time without counting server-side API calls twice.
+            var timing = /player;dur=(\d+)/.exec(response.headers.get('Server-Timing') || '');
+            var transit = timing ? Math.max(0, performance.now() - sent - Number(timing[1])) / 2 : 0;
+            data.progressMs = Math.min(data.durationMs, data.progressMs + Math.min(transit, 500));
+            delay = Math.min(delay, Math.max(1500, data.durationMs - data.progressMs + 300));
+          }
+          paint(data);
       } catch (e) { paint({status:'unavailable'}); }
-      finally { fetching = false; }
+        finally {
+          fetching = false;
+          pollTimer = setTimeout(poll, delay);
+        }
     }
     poll();
-    setInterval(poll, 15000);
     document.addEventListener('visibilitychange', poll);
   }
 
