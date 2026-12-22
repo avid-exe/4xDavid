@@ -91,6 +91,14 @@
   // Low Orbit has its own gain so the speaker can mute everything without
   // changing the level of the short interaction sounds.
   var music, level, loop, loading, suspendTimer, startedAt;
+  function readVolume() {
+    try {
+      var value = Number(localStorage.getItem('orbitVolume') ?? 5);
+      if (Number.isFinite(value)) return Math.max(0, Math.min(value, 100));
+    } catch (e) {}
+    return 5;
+  }
+  var volume = readVolume();
   function syncMusic() {
     if (!audioOn || document.hidden) {
       if (!music) return;
@@ -110,7 +118,7 @@
       level.connect(music.destination);
     }
     if (music.state !== 'running') music.resume().catch(function () {});
-    if (loop) level.gain.setTargetAtTime(0.05, music.currentTime, 0.35);
+    if (loop) level.gain.setTargetAtTime(volume / 100, music.currentTime, 0.35);
     if (loading || loop) return;
     loading = true;
     fetch('/media/audio/low-orbit.mp3').then(function (response) {
@@ -127,7 +135,7 @@
       loop.connect(level);
       startedAt = music.currentTime - offset;
       loop.start(0, offset);
-      if (audioOn && !document.hidden) level.gain.setTargetAtTime(0.05, music.currentTime, 0.35);
+      if (audioOn && !document.hidden) level.gain.setTargetAtTime(volume / 100, music.currentTime, 0.35);
     }).catch(function () { loading = false; });
   }
   function unlockMusic(event) {
@@ -145,7 +153,36 @@
   });
   var audioBtn = $('.audio-toggle');
   if (audioBtn) {
+    var mixer = document.createElement('details');
+    mixer.className = 'music-volume';
+    mixer.innerHTML = '<summary aria-label="Music volume" title="Music volume">♫</summary>' +
+      '<label>Low Orbit <output></output><input aria-label="Music volume" type="range" min="0" max="100"></label>';
+    audioBtn.before(mixer);
+    var slider = mixer.querySelector('input');
+    function setVolume(value) {
+      volume = value;
+      slider.value = value;
+      slider.setAttribute('aria-valuetext', value + '%');
+      mixer.querySelector('output').textContent = value + '%';
+      if (level && audioOn && !document.hidden) level.gain.setTargetAtTime(volume / 100, music.currentTime, 0.06);
+    }
+    setVolume(volume);
+    slider.addEventListener('input', function () {
+      setVolume(slider.valueAsNumber);
+      try { localStorage.setItem('orbitVolume', String(volume)); } catch (e) {}
+    });
+    document.addEventListener('pointerdown', function (e) {
+      if (!mixer.contains(e.target)) mixer.open = false;
+    });
+    mixer.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        mixer.open = false;
+        mixer.querySelector('summary').focus();
+      }
+    });
     var paintAudio = function () {
+      mixer.hidden = !audioOn;
+      if (!audioOn) mixer.open = false;
       audioBtn.setAttribute('aria-pressed', String(audioOn));
       audioBtn.setAttribute('aria-label', audioOn ? 'Disable audio' : 'Enable audio');
       audioBtn.title = audioOn ? 'Disable audio' : 'Enable audio';
@@ -169,10 +206,11 @@
       try { setAudio(localStorage.getItem('audio') === 'on'); } catch (e) {}
     }
     window.addEventListener('pageshow', function (event) {
-      if (event.persisted) restoreAudio();
+      if (event.persisted) { restoreAudio(); setVolume(readVolume()); }
     });
     window.addEventListener('storage', function (event) {
       if (event.key === 'audio' || event.key === null) restoreAudio();
+      if (event.key === 'orbitVolume' || event.key === null) setVolume(readVolume());
     });
   }
 

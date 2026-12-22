@@ -279,3 +279,10 @@ html[data-theme=dark] .vinyl { box-shadow:0 0 0 1px #ffffff35; }
 @media (prefers-reduced-motion:reduce) { .vinyl.spinning { animation:none; } }
  .movie .bookmark { display:block; margin-top:4px; font-size:11px; color:var(--text-muted); font-variant-numeric:tabular-nums; }
 footer { flex-wrap:wrap; }
+.music-volume { position:relative; color:var(--text); }
+.music-volume summary { display:grid; place-items:center; width:32px; height:32px; cursor:pointer; list-style:none; font-size:17px; }
+.music-volume summary::-webkit-details-marker { display:none; }
+.music-volume label { position:absolute; right:-24px; top:38px; width:184px; padding:14px; background:var(--page); border:1px solid var(--rule); box-shadow:0 6px 25px #0002; border-radius:12px; font-size:13px; }
+.music-volume output { float:right; color:var(--text-muted); }
+.music-volume input { display:block; width:100%; margin:10px 0 0; accent-color:var(--text-strong); }
+@media print { .music-volume { display:none; } }
