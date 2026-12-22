@@ -46,6 +46,20 @@ test('idle playback falls back to the latest track', async t => {
   assert.match(calls[2], /recently-played\?limit=1$/);
 });
 
+test('the cached position advances without passing the track end', async t => {
+  let now = 10000;
+  t.mock.method(Date, 'now', () => now);
+  const {player, calls} = setup(t, Response.json({
+    is_playing: true, progress_ms: 90000, item: {...track, duration_ms: 100000}
+  }));
+  assert.equal((await player()).progressMs, 90000);
+  now += 4000;
+  assert.equal((await player()).progressMs, 94000);
+  now += 7000;
+  assert.equal((await player()).progressMs, 100000);
+  assert.equal(calls.length, 2);
+});
+
 test('rate limiting returns a safe status without retrying immediately', async t => {
   const {player, calls} = setup(t, new Response(null, {status: 429, headers: {'retry-after': '60'}}));
   assert.deepEqual(await player(), {status: 'unavailable'});

@@ -8,7 +8,7 @@ export async function exchange(fields) {
 }
 
 export function createPlayer(credentials, save) {
-  let token, expires = 0, next = 0, cached, pending;
+  let token, expires = 0, next = 0, cached, pending, measuredAt;
   async function read(path) {
     const response = await fetch('https://api.spotify.com/v1/me/player/' + path, {
       headers:{Authorization:'Bearer ' + token}, signal:AbortSignal.timeout(6000)
@@ -32,13 +32,16 @@ export function createPlayer(credentials, save) {
       }
     }
     const current = await read('currently-playing');
+    measuredAt = Date.now();
     const playing = current?.is_playing && current.item?.type === 'track';
     const track = playing ? current.item : (await read('recently-played?limit=1'))?.items?.[0]?.track;
     if (!track?.id || track.is_local) return {status:'empty'};
     return {isPlaying:!!playing, title:track.name, artist:track.artists.map(a=>a.name).join(', '),
+      ...(playing && Number.isFinite(current.progress_ms) && Number.isFinite(track.duration_ms)
+        ? {progressMs:current.progress_ms, durationMs:track.duration_ms} : {}),
       albumArt:track.album?.images?.at(-1)?.url, songUrl:'https://open.spotify.com/track/'+encodeURIComponent(track.id)};
   }
-  return async () => {
+  async function snapshot() {
     if (pending) return pending;
     if (Date.now() < next) return cached;
     next = Date.now()+15000;
@@ -47,6 +50,12 @@ export function createPlayer(credentials, save) {
       return {status:'unavailable'};
     }).then(data => cached=data).finally(()=>{ pending=null; });
     return pending;
+  }
+  return async () => {
+    const data = await snapshot();
+    if (data.progressMs == null) return data;
+    const elapsed = Math.max(0, Date.now() - measuredAt);
+    return {...data, progressMs:Math.min(data.durationMs, data.progressMs + elapsed)};
   };
 }
 

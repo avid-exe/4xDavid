@@ -2,3 +2,4 @@
 .env*
 .spotify.local.json*
 dist
+tools/SpotifyPulse/

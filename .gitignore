@@ -25,3 +25,5 @@ __pycache__/
 .vercel
 .env*
 .openai/
+tools/SpotifyPulse/bin/
+tools/SpotifyPulse/obj/
