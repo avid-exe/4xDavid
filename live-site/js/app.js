@@ -353,12 +353,11 @@
     hijriFmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { timeZone: TZ, month: 'numeric', day: 'numeric' });
   } catch (e) {}
 
-  // Tiv evening/night greetings are still missing; English + German only there.
   var GREETINGS = {
-    morning:   [['en', 'good morning'],   ['tiv', 'U nder vee'],  ['de', 'Guten Morgen']],
-    afternoon: [['en', 'good afternoon'], ['tiv', 'U pande vee'], ['de', 'Guten Tag']],
-    evening:   [['en', 'good evening'],                           ['de', 'Guten Abend']],
-    night:     [['en', 'good night'],                             ['de', 'Gute Nacht']]
+    morning:   [['en', 'good morning'],   ['yo', 'Ẹ káàárọ̀'],  ['tiv', 'U nder vee'],  ['de', 'Guten Morgen']],
+    afternoon: [['en', 'good afternoon'], ['yo', 'Ẹ káàsán'],   ['tiv', 'U pande vee'], ['de', 'Guten Tag']],
+    evening:   [['en', 'good evening'],   ['yo', 'Ẹ káalẹ́'],   ['de', 'Guten Abend']],
+    night:     [['en', 'good night'],     ['yo', 'Ẹ sùn dáadáa'], ['de', 'Gute Nacht']]
   };
 
   var FIXED_HOLIDAYS = {
