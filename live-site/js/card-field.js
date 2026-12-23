@@ -45,6 +45,7 @@ const PLACE = {
   costgraph: { x: 0.64, y: 0.69, s: 0.9 },
   yote:      { x: 0.6,  y: 0.72, s: 1.0 },
   lonar:     { x: 0.64, y: 0.7,  s: 0.94 },
+  pulsr:     { x: 0.62, y: 0.73, s: 0.87 },
   kernui:    { x: 0.62, y: 0.7,  s: 0.94 },
 }
 

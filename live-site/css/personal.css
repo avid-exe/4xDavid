@@ -77,6 +77,9 @@ html[data-theme="dark"] {
 [data-theme=light] .card-lonar {
   --paper:#eef0f5; --wash:#e3f5ef; --tint:#4cc38a; --ink:#171a22;
 }
+[data-theme=light] .card-pulsr {
+  --paper:#f8f7fe; --wash:#e7e2fc; --tint:#9986ff; --ink:#171329;
+}
 [data-theme=light] .card-kernui {
   --paper:#f5f6fb; --wash:#ebeeff; --tint:#5271ff; --ink:#10131c;
 }
@@ -89,7 +92,7 @@ html[data-theme="dark"] {
 }
 [data-theme=light] .cards :is(.card-name,.card-desc) {color:var(--ink)}
 [data-theme=light] .card-field {filter:invert(1);opacity:.72}
-[data-theme=light] :is(.card-costgraph,.card-yote) .card-mark img {filter:brightness(.13)}
+[data-theme=light] :is(.card-costgraph,.card-yote,.card-pulsr) .card-mark img {filter:brightness(.13)}
 [data-theme=light] .card-yote .card-mark img {filter:none}
 [data-theme=light] .card-lonar .card-mark {background:#126746}
 [data-theme=light] .card-luotain .card-mark img {filter:brightness(.63)}

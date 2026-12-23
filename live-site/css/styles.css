@@ -1028,6 +1028,16 @@ button.greeting:hover, button.greeting:focus-visible { color: var(--text-strong)
   mask: url('/icons/attendance.svg') center / contain no-repeat;
 }
 .card-lonar .card-mark img { opacity: 0; }
+.card-pulsr {
+  --vg: 0.08;
+  --a1: l1-b; --a2: l2-c; --a3: l3-a;
+  --d1: 22s; --d2: 37s; --d3: 45s;
+  --o1: -12s; --o2: -18s; --o3: -26s;
+  background:
+    radial-gradient(ellipse 90% 40% at var(--l1x) var(--l1y), #78e7ff55, transparent 70%),
+    radial-gradient(ellipse 85% 46% at var(--l2x) var(--l2y), #ff86d842, transparent 68%),
+    linear-gradient(165deg, #090a11, #22203e 48%, #6654ce 82%, #9986ff);
+}
 .card-kernui {
   --vg: 0.08;
   background:
