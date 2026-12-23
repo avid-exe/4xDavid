@@ -14,14 +14,14 @@ doc = ET.fromstring("<main>" + source[source.index('<header class="cv-head">'):s
 for name, filename in [('Body','arial.ttf'),('Bold','arialbd.ttf')]:
     pdfmetrics.registerFont(TTFont(name, str(Path('C:/Windows/Fonts') / filename)))
 width, height = A4
-margin = 43
+margin = 34
 right = width - margin
-ink, muted, accent = "#171a1e", "#515962", "#285647"
-pdf = Canvas(str(root / "resume.pdf"), pagesize=A4)
+ink, muted = "#171717", "#626262"
+pdf = Canvas(str(root / "resume.pdf"), pagesize=A4, invariant=True)
 name = doc.find('.//h1').text
 pdf.setTitle(name + ' | Creative Developer')
 pdf.setAuthor(name)
-y = height - 50
+y = height - 46
 
 def write(text, x=margin, font="Body", size=10, color=ink):
     pdf.setFillColor(HexColor(color))
@@ -31,43 +31,48 @@ def write(text, x=margin, font="Body", size=10, color=ink):
 
 def paragraph(text, x=margin):
     global y
-    for line in simpleSplit(text,"Body",10.5,right-x):
-        write(line,x,size=10.5)
+    for line in simpleSplit(text,"Body",10,right-x):
+        write(line,x,color="#383838")
         y -= 14
 
-write(name,font="Bold",size=23)
-y -= 19
-write(doc.find('.//p[@class="cv-sub"]').text,size=11,color=muted)
-y -= 18
+write(name,font="Bold",size=21)
+y -= 17
+write(doc.find('.//p[@class="cv-sub"]').text,color=muted)
+y -= 15
 x = margin
 for link in doc.findall('./p/a'):
     label = 'github.com/avid-exe' if link.text=='GitHub' else link.text
-    length = write(label,x,color=accent)
+    if x > margin:
+        x += 7 + write("·",x+7,color=muted) + 7
+    length = write(label,x)
     pdf.linkURL(link.get('href'),(x,y-3,x+length,y+11),relative=0)
-    x += length + 19
-y -= 12
+    x += length
+assert x <= right
+y -= 10
 for section in doc.findall('section'):
-    y -= 15
-    write(section.find('h2').text.upper(),font='Bold',size=9,color=accent)
-    pdf.setStrokeColor(HexColor('#d6dedb'))
-    pdf.line(margin,y-5,right,y-5)
-    y -= 20
+    y -= 10
+    write(section.find('h2').text,size=11.5,color=muted)
+    y -= 17
     for entry in section.find('div'):
         if entry.tag == 'p':
             if entry.find('span') is None:
                 paragraph(entry.text)
             else:
                 skill = entry.find('span')
-                write(skill.text,font='Bold',size=9.5)
-                paragraph(skill.tail.strip(),margin+61)
+                write(skill.text,color=muted)
+                paragraph(skill.tail.strip(),margin+55)
             continue
         title,meta = entry.find('./*/span').findall('span')
-        write(title.text,font='Bold',size=10.5)
-        write(meta.text,right-pdfmetrics.stringWidth(meta.text,'Body',9.5),size=9.5,color=muted)
-        y -= 16
+        length = write(title.text,font='Bold')
+        if entry[0].get('href'):
+            pdf.linkURL('https://www.4xdavid.me'+entry[0].get('href'),
+                        (margin,y-3,margin+length,y+10),relative=0)
+        write(meta.text,right-pdfmetrics.stringWidth(meta.text,'Body',10),color=muted)
+        y -= 15
         for detail in entry.findall('ul/li'):
-            paragraph(detail.text)
-        y -= 6
+            write("•",margin+2)
+            paragraph(detail.text,margin+14)
+        y -= 5
 print('Bottom clearance:',round(y))
 assert y > 20, 'Resume content needs to be shortened before export'
 pdf.save()
