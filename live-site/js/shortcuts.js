@@ -1,6 +1,6 @@
 const pages = [
   ['H', 'Home', '/'], ['A', 'About', '/about'], ['W', 'Work', '/#work'],
-  ['D', 'Design', '/design'], ['R', 'Resume', '/resume'], ['C', 'Connect', '/#connect']
+  ['D', 'Design', '/design'], ['R', 'Resume', '/resume'], ['E', 'Email', 'mailto:avid.jys@gmail.com']
 ];
 const menu = document.createElement('dialog');
 menu.className = 'jump-menu';
@@ -24,7 +24,8 @@ document.addEventListener('keydown', e => {
   if (e.repeat || e.isComposing || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented ||
       e.target.closest('input,textarea,select,[contenteditable]')) return;
   if (menu.open) {
-    const target = pages.find(([key]) => key === e.key.toUpperCase());
+    const pressed = e.key.toUpperCase();
+    const target = pages.find(([key]) => key === (pressed === 'C' ? 'E' : pressed));
     if (target) {
       e.preventDefault();
       menu.close();

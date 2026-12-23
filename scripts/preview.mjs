@@ -1,7 +1,6 @@
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
-import weather from '../api/weather.js';
 
 const root = path.resolve('dist');
 const mime = {html:'text/html; charset=utf-8', js:'text/javascript', css:'text/css', svg:'image/svg+xml',
@@ -10,7 +9,6 @@ const mime = {html:'text/html; charset=utf-8', js:'text/javascript', css:'text/c
 http.createServer(async (req,res) => {
   try {
     const route = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
-    if (route === '/api/weather') return await weather(req,res);
     if (route === '/api/now-playing') return res.writeHead(200,{'Content-Type':'application/json'}).end('{}');
     const name = route === '/' ? '/index.html' : route + (path.extname(route) ? '' : '.html');
     const file = path.resolve(root, '.' + name);
