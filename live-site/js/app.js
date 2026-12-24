@@ -361,24 +361,24 @@
   };
 
   var FIXED_HOLIDAYS = {
-    '01-01': { en: 'Happy New Year',        de: 'frohes neues Jahr' },
-    '05-01': { en: "Happy Workers' Day",    de: 'schönen Tag der Arbeit' },
-    '06-12': { en: 'Happy Democracy Day',   de: 'alles Gute zum Tag der Demokratie' },
-    '10-01': { en: 'Happy Independence Day', de: 'alles Gute zum Unabhängigkeitstag' },
-    '12-24': { en: 'Happy Christmas Eve',   de: 'frohen Heiligabend' },
-    '12-25': { en: 'Merry Christmas',       de: 'frohe Weihnachten' },
-    '12-26': { en: 'Happy Boxing Day',      de: 'schönen zweiten Weihnachtstag' },
-    '12-31': { en: "Happy New Year's Eve",  de: 'guten Rutsch ins neue Jahr' }
+    '01-01': { en: 'Happy New Year',        yo: 'Ẹ kú ọdún tuntun', de: 'frohes neues Jahr' },
+    '05-01': { en: "Happy Workers' Day",    yo: 'Ẹ kú ọjọ́ àwọn òṣìṣẹ́', de: 'schönen Tag der Arbeit' },
+    '06-12': { en: 'Happy Democracy Day',   yo: 'Ẹ kú ọjọ́ ìjọba tiwa-n-tiwa', de: 'alles Gute zum Tag der Demokratie' },
+    '10-01': { en: 'Happy Independence Day', yo: 'Ẹ kú ọjọ́ òmìnira', de: 'alles Gute zum Unabhängigkeitstag' },
+    '12-24': { en: 'Happy Christmas Eve',   yo: 'Ẹ kú ìmúrasílẹ̀ fún Kérésìmesì', de: 'frohen Heiligabend' },
+    '12-25': { en: 'Merry Christmas',       yo: 'Ẹ kú ọdún Kérésìmesì', de: 'frohe Weihnachten' },
+    '12-26': { en: 'Happy Boxing Day',      yo: 'Ẹ kú ọjọ́ kejì Kérésìmesì', de: 'schönen zweiten Weihnachtstag' },
+    '12-31': { en: "Happy New Year's Eve",  yo: 'Ẹ kú àṣekágbá ọdún', de: 'guten Rutsch ins neue Jahr' }
   };
 
   var HIJRI_HOLIDAYS = {
-    '10-1':  { en: 'Eid Mubarak',           de: 'Eid Mubarak' },
-    '12-10': { en: 'Eid Mubarak',           de: 'Eid Mubarak' },
-    '3-12':  { en: 'Eid-el-Mawlid Mubarak', de: 'Eid-el-Mawlid Mubarak' }
+    '10-1':  { en: 'Eid Mubarak',           yo: 'Ẹ kú ọdún Ìtúnú Ààwẹ̀', de: 'Eid Mubarak' },
+    '12-10': { en: 'Eid Mubarak',           yo: 'Ẹ kú ọdún Iléyá', de: 'Eid Mubarak' },
+    '3-12':  { en: 'Eid-el-Mawlid Mubarak', yo: 'Ẹ kú ayẹyẹ ọjọ́ ìbí Ànábì', de: 'Eid-el-Mawlid Mubarak' }
   };
 
   var SPECIAL_DATES = {
-    '2027-02-19': { en: 'Mars is at opposition tonight', de: 'Mars steht heute Nacht in Opposition' }
+    '2027-02-19': { en: 'Mars is at opposition tonight', yo: 'Ayé yóò wà láàárín oòrùn àti pílánẹ́ẹ̀tì Máàsì lálẹ́ yìí', de: 'Mars steht heute Nacht in Opposition' }
   };
 
   function easterYmd(y, offsetDays) {
@@ -397,9 +397,9 @@
     var md = ymd.slice(5);
     if (FIXED_HOLIDAYS[md]) return { id: ymd, wish: FIXED_HOLIDAYS[md] };
     var yr = parseInt(ymd.slice(0, 4), 10);
-    if (ymd === easterYmd(yr, -2)) return { id: ymd, wish: { en: 'Blessed Good Friday', de: 'ruhigen Karfreitag' } };
-    if (ymd === easterYmd(yr, 0))  return { id: ymd, wish: { en: 'Happy Easter', de: 'frohe Ostern' } };
-    if (ymd === easterYmd(yr, 1))  return { id: ymd, wish: { en: 'Happy Easter Monday', de: 'frohen Ostermontag' } };
+    if (ymd === easterYmd(yr, -2)) return { id: ymd, wish: { en: 'Blessed Good Friday', yo: 'Ẹ kú ọjọ́ Ẹtì Rere', de: 'ruhigen Karfreitag' } };
+    if (ymd === easterYmd(yr, 0))  return { id: ymd, wish: { en: 'Happy Easter', yo: 'Ẹ kú ọdún Àjíǹde', de: 'frohe Ostern' } };
+    if (ymd === easterYmd(yr, 1))  return { id: ymd, wish: { en: 'Happy Easter Monday', yo: 'Ẹ kú ọjọ́ Ajé Àjíǹde', de: 'frohen Ostermontag' } };
     if (hijriFmt) {
       var parts = hijriFmt.formatToParts(now);
       var hm, hd;
@@ -432,7 +432,8 @@
     if (!greetText) return;
     var set = GREETINGS[greetKey];
     var pair = set[greetIdx % set.length];
-    var text = holidayWish ? pair[1] + ', ' + (holidayWish[pair[0]] || holidayWish.en) : pair[1];
+    var wish = holidayWish && holidayWish[pair[0]];
+    var text = wish ? pair[1] + ', ' + wish : pair[1];
     var write = function () {
       greetText.textContent = text;
       greetText.setAttribute('lang', pair[0]);
