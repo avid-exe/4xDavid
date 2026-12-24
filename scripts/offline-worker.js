@@ -2,7 +2,7 @@ const CACHE = 'david-__BUILD__';
 const pages = __PAGES__;
 const core = [...pages, '/designs.json','/css/styles.css','/css/personal.css','/css/mars.css',
   '/js/app.js','/js/theme.js','/js/card-field.js','/js/shortcuts.js','/js/mars.js',
-  '/fonts/inter-latin.woff2','/media/stickers/mars.svg','/media/about/boruto.webp'];
+  '/fonts/inter-latin.woff2','/media/stickers/mars.svg','/media/about/superman.jpg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(core)));
 });
