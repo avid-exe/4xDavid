@@ -30,12 +30,12 @@
       const hue = bins.indexOf(top)*15;
       // Keep the avatar's strongest hue on the page, darkened for light text.
       const palette = [
-        `hsl(${hue} ${top ? 77 : 0}% ${top && (hue <= 15 || hue >= 345) ? 22 : 19}%)`,
+        `hsl(${hue} ${top ? 77 : 0}% ${top && (hue <= 15 || hue >= 345) ? 26 : 19}%)`,
         `hsl(${hue} ${top ? 90 : 0}% 68%)`,
         `hsl(${(hue+46)%360} ${top ? 100 : 0}% 70%)`
       ];
       setPalette(palette);
-      try { localStorage.setItem('david-palette-v3', JSON.stringify(palette)); } catch {}
+      try { localStorage.setItem('david-palette-v4', JSON.stringify(palette)); } catch {}
     }).catch(() => {}); // The built-in palette also works when offline.
   }
   function setPalette(colors) {
@@ -43,7 +43,7 @@
       if (CSS.supports('color',colors[i])) root.style.setProperty('--profile-'+name,colors[i]);
     });
   }
-  try { setPalette(JSON.parse(localStorage.getItem('david-palette-v3') || '[]')); } catch {}
+  try { setPalette(JSON.parse(localStorage.getItem('david-palette-v4') || '[]')); } catch {}
   function apply() {
     const look = looks.includes(preference) ? preference : system.matches ? 'dark' : 'light';
     if (root.dataset.look !== look) {

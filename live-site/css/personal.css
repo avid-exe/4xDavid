@@ -57,7 +57,7 @@ html[data-look="light"] {
 }
 html[data-look="dark"] { --page:#000; --hover:#171717; }
 html[data-look="profile"] {
-  --page: var(--profile-page, #630d0d);
+  --page: var(--profile-page, #750f0f);
   --text-strong: #fff;
   --text: color-mix(in srgb, var(--page) 8%, white);
   --text-muted: color-mix(in srgb, var(--page) 32%, white);
