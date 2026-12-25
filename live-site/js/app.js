@@ -1235,7 +1235,11 @@
       showSlide(slide + (dx < 0 ? 1 : -1));
     }
   }, {passive:false});
+  // A touch that opens the dialog on pointerup can send its click to the new backdrop.
+  var viewerPressed = false;
+  viewer.addEventListener('pointerdown', function () { viewerPressed = true; });
   viewer.addEventListener('click', function (e) {
+    if (e.detail && !viewerPressed) return;
     if (e.target !== full) viewer.close();
     else {
       if (matchMedia('(max-width: 767px), (max-height: 500px) and (max-width: 960px), (pointer: coarse)').matches) return;
@@ -1275,6 +1279,7 @@
     unique.set(selected.src, selected);
     slides = Array.from(unique.values());
     showSlide(slides.indexOf(selected));
+    viewerPressed = false;
     viewer.showModal();
   }
 
@@ -1735,8 +1740,15 @@
       strip.addEventListener('pointerdown', function (e) {
         if (drag || e.button !== 0 || !e.isPrimary) return;
         var button = e.target.closest('button');
+        // The print can move under a stationary finger between taps.
+        var touch = e.pointerType === 'touch';
+        var previous = tap;
+        tap = null;
+        var repeat = previous && previous.type === e.pointerType && e.timeStamp - previous.time < 420 &&
+          (previous.button === button || (touch && Math.hypot(e.clientX-previous.x, e.clientY-previous.y) <= 28));
         strip.setPointerCapture(e.pointerId);
-        drag = {id:e.pointerId, x:e.clientX, y:e.clientY, last:e.clientX, button:button, samples:[]};
+        drag = {id:e.pointerId, x:e.clientX, y:e.clientY, last:e.clientX, button:button, samples:[],
+          threshold:touch ? 12 : 6, repeat:repeat ? previous.button : null};
         sampleDrag(drag,e);
         if (!button) return;
         var rect = button.getBoundingClientRect();
@@ -1765,7 +1777,7 @@
         if (!drag || e.pointerId !== drag.id) return;
         var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         // Pull across the strip to scrub it, or away from it to lift one print.
-        if (!drag.copy && !drag.sliding && drag.button && Math.abs(dy)>6 && Math.abs(dy)>Math.abs(dx)) {
+        if (!drag.copy && !drag.sliding && drag.button && Math.abs(dy)>drag.threshold && Math.abs(dy)>Math.abs(dx)) {
           clearTimeout(drag.timer);
           drag.lift();
         }
@@ -1776,7 +1788,7 @@
           drag.copy.style.translate = dx + 'px ' + dy + 'px';
           return;
         }
-        if (!drag.sliding && Math.hypot(dx,dy)<6) return;
+        if (!drag.sliding && Math.hypot(dx,dy)<drag.threshold) return;
         clearTimeout(drag.timer);
         drag.sliding = true;
         tap = null;
@@ -1794,11 +1806,10 @@
             pinPiece(d.copy,d.left+dx,d.top+dy,d,e);
           } else d.copy.remove();
           if (e.type === 'pointerup') click('release');
-        } else if (!d.sliding && d.button && e.type === 'pointerup') {
-          if (tap && tap.button === d.button && e.timeStamp-tap.time < 420) {
-            openDesign(d.button);
-            tap = null;
-          } else tap = {button:d.button,time:e.timeStamp};
+        } else if (!d.sliding && e.type === 'pointerup' &&
+                   Math.hypot(e.clientX-d.x, e.clientY-d.y) <= d.threshold) {
+          if (d.repeat) openDesign(d.repeat);
+          else if (d.button) tap = {button:d.button,time:e.timeStamp,x:d.x,y:d.y,type:e.pointerType};
         }
       }
       ['pointerup','pointercancel','lostpointercapture'].forEach(function (type) { strip.addEventListener(type,finish); });
