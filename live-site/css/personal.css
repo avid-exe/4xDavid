@@ -156,8 +156,9 @@ html[data-look=profile] body {
   --paper:#eef0f5; --wash:#e3f5ef; --tint:#4cc38a; --ink:#171a22;
 }
 [data-theme=dark] .card-pulsr {
-  --paper:#f8f7fe; --wash:#e7e2fc; --tint:#9986ff; --ink:#171329;
+  --paper:#FFFFFF; --wash:#F7F7F7; --tint:#A9A9A9; --ink:#0A0A0A;
 }
+[data-theme=dark] .cards .card-pulsr .card-desc { color:#292929; }
 [data-theme=dark] .card-kernui {
   --paper:#f5f6fb; --wash:#ebeeff; --tint:#5271ff; --ink:#10131c;
 }
