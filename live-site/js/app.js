@@ -1402,10 +1402,7 @@
   })();
 
   /* ---- stickers -------------------------------------------------------- */
-  // Stickers lie in a heap at the foot of the page, above the footer, and
-  // can be peeled off it and dropped anywhere on the page. Untouched ones
-  // keep their place in the heap as the window changes; once moved, a
-  // sticker stays where it was put.
+  // Float a small selection around the homepage, separate from the design reel.
   (async function () {
     var layer = $('.stickers');
     var pile = $('.sticker-pile');
@@ -1422,7 +1419,7 @@
       'media/stickers/ninja-way.png': "I don't go back on my word. Because that's my ninja way.",
       'media/stickers/ninja-faith.png': "I need to have faith in myself. Have faith that I am the man they all believe in."
     };
-    var SET = [
+    var pool = [
       ['media/stickers/mars.svg',220,220,72,12,96,-14],
       ['media/stickers/yeat.webp',1,1,0,0,106,-12],
       ['media/stickers/earth.svg',200,200,0,0,96,12],
@@ -1451,6 +1448,12 @@
       return { f:sprite ? 'media/stickers/ninja-sheet.jpg' : v[0], nw:v[1], nh:v[2], x:v[3], y:v[4], w:v[5], r:v[6],
                read:panelText[v[0]], mask:sprite ? new Path2D(v[9]) : null, sx:v[7], sy:v[8] };
     });
+    // Keep Mars, the flag and both readable panels. Rotate six others per visit.
+    var SET = pool.filter(function (s) { return s.read || /\/(mars\.svg|flag-nigeria\.webp)$/.test(s.f); });
+    var extras = pool.filter(function (s) { return !SET.includes(s); });
+    while (SET.length < 10 && extras.length) {
+      SET.push(extras.splice(Math.floor(Math.random() * extras.length), 1)[0]);
+    }
     // The die-cut, drawn once per sticker on a canvas at the screen's real
     // pixel density rather than through an SVG filter, which some browsers
     // run at 1x and threshold into a stair-stepped edge. The border is the
@@ -1814,17 +1817,12 @@
       // Place stickers around the reel and footer even when sections change.
       var footerIndex = boxes.length - 1, reel = footerIndex - 1;
       places = compact ? [
-        gap(0,.18),gap(2,.19,-2),gap(4,.77),gap(5,.18),gap(1,.81),gap(footerIndex,.78),
-        gap(3,.85),gap(reel,.5),gap(reel,.15),gap(reel,.85),gap(1,.46,-3),
-        gap(footerIndex,.23),gap(3,.2),gap(5,.86),gap(5,.52),gap(2,.81,3),gap(4,.23),
-        gap(1,.14),gap(2,.5),gap(3,.52),gap(4,.5),gap(footerIndex,.5)
+        gap(0,.18),gap(1,.81),gap(2,.19,-2),gap(2,.81,3),gap(3,.2),
+        gap(4,.77),gap(5,.18),gap(reel,.27),gap(reel,.85),gap(footerIndex,.55)
       ] : [
-        side(0,false,.65,.1),side(1,false,.32,.28),side(3,true,.4,.35),
-        side(4,false,.66,.55),side(1,true,.58,.76),gap(footerIndex,.78),
-        side(5,true,.7,.42),side(3,false,.35,.64),gap(reel,.27),gap(reel,.73),
-        side(0,true,.34,.85),gap(footerIndex,.34),side(1,false,.74,.92),
-        side(1,true,.32,.12),side(5,false,.33,.95),side(4,true,.36,.26),side(1,false,.42,.65),
-        side(3,false,.6,.12),side(3,true,.66,.85),side(4,false,.36,.12),side(4,true,.65,.78),side(5,false,.65,.12)
+        side(0,false,.65,.1),side(1,true,.58,.32),side(1,false,.42,.8),
+        side(3,true,.4,.35),side(3,false,.35,.64),side(4,false,.66,.55),
+        side(5,true,.7,.42),gap(reel,.27),gap(reel,.73),gap(footerIndex,.55)
       ];
     }
 
