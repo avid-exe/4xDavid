@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>David · Social preview</title>
+<style>
+@font-face {font-family:Geist;src:url(../live-site/fonts/geist-latin.woff2)}
+body {margin:0}
+main {width:1200px;height:630px;background:#faf8f3;color:#292623;font:30px Geist,sans-serif}
+footer {display:flex;gap:28px;align-items:center;padding:32px 80px}
+img {border-radius:50%;width:112px;height:112px}
+strong {display:block;font-size:62px;font-weight:500;letter-spacing:-3px;line-height:1.15;margin-bottom:8px}
+span {color:#706861;letter-spacing:-.8px}
+canvas {display:block}
+</style>
+<main>
+  <canvas width="1200" height="400"></canvas>
+  <footer>
+    <img src="../live-site/media/about/superman.jpg" alt="">
+    <div><strong>David</strong><span>Creative Developer</span></div>
+  </footer>
+</main>
+<script>
+const ctx = document.querySelector('canvas').getContext('2d')
+const bell = v => Math.exp(-v*v)
+for (let y=0; y<400; y+=7) {
+  for (let x=0; x<1200; x+=7) {
+    const ridge = 430 - y*.79 + 52*Math.sin(y/59)
+    const strength = (1.25*bell((x-ridge)/174) + .98*bell((x-1170+y*.55)/165)
+      + .56*bell((x-38)/95) + .34*bell((y-140-60*Math.sin(x/180))/70)) * (1-y/400)**1.28
+    const grain = Math.sin(x*53+y*173)*.065
+    ctx.fillStyle = 'rgba(155,15,22,' + Math.min(1,strength*1.55) + ')'
+    ctx.beginPath()
+    ctx.arc(x,y,Math.max(.25,Math.min(5,4.7*strength+grain)),0,Math.PI*2)
+    ctx.fill()
+  }
+}
+</script>
