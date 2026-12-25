@@ -13,6 +13,10 @@
 }
 .lost { margin: 0; min-height: 100svh; display: grid; place-items: center; }
 .lost main { width: min(400px, 90vw); padding-block: 32px; }
+@media screen and (prefers-reduced-motion:no-preference) {
+  .lost main { animation:lost-focus .36s cubic-bezier(.23,1,.32,1); }
+  @keyframes lost-focus { from { opacity:.9; filter:blur(1.5px); } }
+}
 .mars-note {
   box-sizing: border-box;
   width: min(392px, calc(100vw - 32px));

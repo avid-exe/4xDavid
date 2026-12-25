@@ -16,6 +16,35 @@
   var $  = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
+  // Leave the initial viewport and restored scroll position alone. Only animate
+  // an item on its first entry, without hiding content while waiting for JS.
+  var revealMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  var revealObserver;
+  function watchSections(selector) {
+    if (revealMotion.matches || !window.IntersectionObserver) return;
+    if (!revealObserver) {
+      revealObserver = new IntersectionObserver(function (entries, observer) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          var node = entry.target;
+          observer.unobserve(node);
+          if (revealMotion.matches || node.matches(':focus-within,:target,.grabbed')) return;
+          node.dataset.entering = '';
+          setTimeout(function () { delete node.dataset.entering; }, 700);
+        });
+      });
+      revealMotion.addEventListener('change', function () {
+        if (revealMotion.matches) revealObserver.disconnect();
+      });
+    }
+    $$(selector).forEach(function (node) {
+      if (node.getBoundingClientRect().top >= innerHeight) revealObserver.observe(node);
+    });
+  }
+  window.addEventListener('pageshow', function () {
+    watchSections('main > section:not(.study-section,.cv-section), main > footer, .study-next, .study-label, .study-content > *, .cv-item, .cv-skills, .design-reel');
+  }, {once:true});
+
   var statusBadge = $('.reading-status');
   if (statusBadge) {
     var setStatus = function (open) {
@@ -1398,6 +1427,7 @@
     });
     var target = document.getElementById(location.hash.slice(1));
     if (target) target.scrollIntoView();
+    watchSections('.art-grid a');
     window.dispatchEvent(new Event('resize'));
   })();
 
