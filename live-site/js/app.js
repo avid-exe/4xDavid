@@ -370,7 +370,6 @@
 
   /* ---- greeting + clock ------------------------------------------------ */
   // Use Lagos time for the greeting and clock.
-  var greetingEl = $('#greeting');
   var clockEl    = $('#clock');
   var timeFmt = new Intl.DateTimeFormat('en-US', {
     timeZone: TZ, hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true
@@ -455,31 +454,50 @@
   var greetIdx  = 0;
   var greetKey  = null;
   var holidayId = null;
-  var holidayWish = null;
+  var greetingLines = [];
+  var greetingTimer;
+  var greetingSwap;
+  var greetingMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  var greetingHovered = false;
 
   function paintGreeting(animate) {
     if (!greetText) return;
-    var set = GREETINGS[greetKey];
-    var pair = set[greetIdx % set.length];
-    var wish = holidayWish && holidayWish[pair[0]];
-    var text = wish ? pair[1] + ', ' + wish : pair[1];
+    clearTimeout(greetingSwap);
+    var pair = greetingLines[greetIdx];
     var write = function () {
-      greetText.textContent = text;
+      greetText.textContent = pair[1];
       greetText.setAttribute('lang', pair[0]);
+      greetText.classList.remove('is-out');
     };
-    if (!animate) { write(); return; }
+    if (!animate || greetingMotion.matches) { write(); return; }
     greetText.classList.add('is-out');
-    setTimeout(function () { write(); greetText.classList.remove('is-out'); }, 180);
+    greetingSwap = setTimeout(write, 210);
   }
 
-  // It never changes by itself: a line rewriting itself right above the first
-  // paragraph pulls the eye off it. Each click says it in the next language.
-  // With reduced motion the word swaps outright, without the fade.
+  function scheduleGreeting() {
+    clearTimeout(greetingTimer);
+    if (document.hidden || greetingMotion.matches || greetingHovered || greetBtn.matches(':focus-visible')) return;
+    greetingTimer = setTimeout(nextGreeting, 5000);
+  }
+  function nextGreeting() {
+    greetIdx = (greetIdx + 1) % greetingLines.length;
+    paintGreeting(true);
+    scheduleGreeting();
+  }
   if (greetBtn) {
-    greetBtn.addEventListener('click', function () {
-      greetIdx++;
-      paintGreeting(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    greetBtn.addEventListener('click', nextGreeting);
+    greetBtn.addEventListener('pointerenter', function (event) {
+      greetingHovered = event.pointerType === 'mouse';
+      scheduleGreeting();
     });
+    greetBtn.addEventListener('pointerleave', function () {
+      greetingHovered = false;
+      scheduleGreeting();
+    });
+    greetBtn.addEventListener('focus', scheduleGreeting);
+    greetBtn.addEventListener('blur', scheduleGreeting);
+    greetingMotion.addEventListener('change', scheduleGreeting);
+    document.addEventListener('visibilitychange', scheduleGreeting);
   }
 
   function tick() {
@@ -495,9 +513,23 @@
       if (key !== greetKey || nextHolidayId !== holidayId) {     // crossed into a new part of the day or holiday
         greetKey = key;
         holidayId = nextHolidayId;
-        holidayWish = holiday ? holiday.wish : null;
+        greetingLines = GREETINGS[key].map(function (pair) {
+          var wish = holiday && holiday.wish[pair[0]];
+          return [pair[0], wish ? pair[1] + ', ' + wish : pair[1]];
+        });
+        // Reserve the tallest translation so wrapped holiday wishes never move the intro.
+        $$('.greeting-size', greetBtn).forEach(function (el) { el.remove(); });
+        greetingLines.forEach(function (pair) {
+          var size = document.createElement('span');
+          size.className = 'greeting-size';
+          size.setAttribute('aria-hidden','true');
+          size.lang = pair[0];
+          size.textContent = pair[1];
+          greetBtn.appendChild(size);
+        });
         greetIdx = 0;
         paintGreeting(false);
+        scheduleGreeting();
       }
     }
   }

@@ -727,11 +727,13 @@ a.album:hover img { transform: translateY(-4px); }
 h1.greeting { font: inherit; margin: 0; }
 button.greeting { cursor: pointer; }
 button.greeting:hover, button.greeting:focus-visible { color: var(--text-strong); outline: none; }
-.greeting-text {
-  display: inline-block;
-  transition: opacity 0.18s ease, transform 0.18s ease;
+#greeting { display:grid;align-self:flex-start;max-width:100%; }
+#greetingText, .greeting-size { grid-area:1/1; }
+.greeting-size { visibility:hidden;pointer-events:none; }
+@media (prefers-reduced-motion:no-preference) {
+  #greetingText { transition:opacity .35s ease, filter .35s ease; }
+  #greetingText.is-out { opacity:0;filter:blur(4px);transition-duration:.2s; }
 }
-.greeting-text.is-out { opacity: 0; transform: translateY(-3px); }
 
 /* ======================================================================
    Chrome cluster — audio + theme
@@ -1185,7 +1187,6 @@ button.greeting:hover, button.greeting:focus-visible { color: var(--text-strong)
 
 /* Greeting stays lowercase whatever language it lands on, without
    mangling the source text or its lang attribute */
-.greeting-text { text-transform: lowercase; }
 
 /* ======================================================================
    Case study pages
