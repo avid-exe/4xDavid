@@ -277,7 +277,6 @@ html[data-look=profile] body {
 .movie-strip, .album-grid { user-select:none; -webkit-user-select:none; }
 
 .resume-page .cv-contact { align-items:baseline; }
-.resume-page .cv-role[href] .row-name::after { content:"↗"; display:inline-block; margin-left:4px; font-size:.8em; color:var(--text-muted); }
 @media (max-width:500px) {
   .resume-page .row-head { grid-template-columns:1fr; gap:0; }
   .resume-page .row-meta { font-size:var(--font-sm); }
