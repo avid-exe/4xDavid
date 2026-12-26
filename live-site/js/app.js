@@ -1211,7 +1211,15 @@
     slide = (index + slides.length) % slides.length;
     var item = slides[slide];
     viewer.classList.remove('actual-size');
-    full.src = item.src;
+    // Keep the cached print visible while its full-resolution file loads.
+    full.src = item.preview || item.src;
+    if (item.preview && item.preview !== item.src) {
+      var original = new Image();
+      original.onload = function () {
+        if (slides[slide] === item) full.src = original.src;
+      };
+      original.src = item.src;
+    }
     full.alt = item.alt;
     viewer.setAttribute('aria-label', item.alt);
     count.textContent = slides.length > 1 ? (slide + 1) + ' / ' + slides.length : '';
@@ -1263,6 +1271,7 @@
     var image = original || button.querySelector('img');
     function entry(el, img) {
       return {
+        preview: img && img.dataset.original ? img.currentSrc || img.src : null,
         src: img ? img.dataset.original || img.currentSrc || img.src : el.href,
         alt: (img && img.alt) || el.getAttribute('aria-label') || 'Artwork'
       };
